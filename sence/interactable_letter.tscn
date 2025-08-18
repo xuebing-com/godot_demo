@@ -1,0 +1,87 @@
+[gd_scene load_steps=5 format=3 uid="uid://dqknat4o6c2dp"]
+
+[ext_resource type="Texture2D" uid="uid://bu8vkno1okdll" path="res://resource/letter.png" id="1_4xxgx"]
+[ext_resource type="Script" path="res://script/interactable_letter.gd" id="1_nqoac"]
+[ext_resource type="Texture2D" uid="uid://brckmci3go7uy" path="res://resource/letter_ui.png" id="3_5tf6v"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ifecd"]
+radius = 12.0
+
+[node name="InteractableLetter" type="Area2D"]
+script = ExtResource("1_nqoac")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_4xxgx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-6, -6)
+shape = SubResource("CircleShape2D_ifecd")
+
+[node name="InteractHintLabel" type="Label" parent="."]
+visible = false
+offset_top = -25.0
+offset_right = 40.0
+offset_bottom = -2.0
+scale = Vector2(0.569916, 0.567411)
+text = "按E查看"
+
+[node name="PopupUI" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="TextureRect" type="TextureRect" parent="PopupUI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = -72.0
+offset_right = 50.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(4, 4)
+pivot_offset = Vector2(50, 74)
+texture = ExtResource("3_5tf6v")
+
+[node name="Label" type="Label" parent="PopupUI"]
+self_modulate = Color(0.317647, 0, 0, 1)
+anchors_preset = -1
+anchor_right = 0.3
+anchor_bottom = 0.282
+offset_left = 398.0
+offset_top = 48.0
+offset_right = 398.0
+offset_bottom = 431.264
+text = "敬爱的坦斯大人：
+并非我危言耸听，但危机已然到来，灰尸正在朝南行进，请给我们更多的人手…
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                         艾伦"
+autowrap_mode = 3
+
+[node name="HideHintLabel" type="Label" parent="PopupUI"]
+offset_left = 543.0
+offset_top = 565.0
+offset_right = 600.0
+offset_bottom = 588.0
+scale = Vector2(1.15541, 1.22662)
+text = "按E收起"
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://qhgsm1ri765j"]
+
+[ext_resource type="Texture2D" uid="uid://d0tqugb3p3cuv" path="res://resource/shadow formal.png" id="1_75ax3"]
+
+[node name="shadow" type="Sprite2D"]
+z_index = -1
+y_sort_enabled = true
+texture = ExtResource("1_75ax3")

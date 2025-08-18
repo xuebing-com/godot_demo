@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3 uid="uid://daihd1wm3vdyd"]
+
+[ext_resource type="Texture2D" uid="uid://c4edhwm4qmciu" path="res://resource/people sprites/yilisi1.png" id="1_51roq"]
+[ext_resource type="Script" path="res://script/yilisi.gd" id="2_0q2a5"]
+[ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_bdrr2"]
+[ext_resource type="Script" path="res://script/npc.gd" id="2_y783y"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0rw0a"]
+radius = 10.6301
+
+[node name="yilisi" type="Sprite2D"]
+texture = ExtResource("1_51roq")
+script = ExtResource("2_0q2a5")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+script = ExtResource("2_y783y")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+scale = Vector2(1.76, 1.72)
+shape = SubResource("CircleShape2D_0rw0a")
+
+[node name="InteractionLabel" type="Label" parent="Area2D"]
+visible = false
+offset_left = 10.0
+offset_top = -35.0
+offset_right = 83.0
+offset_bottom = -12.0
+scale = Vector2(0.435349, 0.491184)
+text = "按E键对话"
+
+[node name="shadow" parent="." instance=ExtResource("2_bdrr2")]
+position = Vector2(0.393726, 20.4094)
+
+[node name="Marker2D" type="Marker2D" parent="."]
+position = Vector2(0, 17)

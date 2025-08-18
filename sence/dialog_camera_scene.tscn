@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://cqbetjc6ehng1"]
+
+[ext_resource type="Script" path="res://script/dialog_camera_scene.gd" id="1_r75e7"]
+
+[node name="DialogCameraScene" type="Camera2D"]
+enabled = false
+zoom = Vector2(4, 4)
+limit_left = -72
+limit_top = -456
+limit_right = 360
+limit_bottom = 24
+position_smoothing_enabled = true
+script = ExtResource("1_r75e7")

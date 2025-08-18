@@ -1,0 +1,146 @@
+extends Node
+
+# 当前加载的真实场景（放在容器里）
+var current_scene: Node
+var player: CharacterBody2D
+var is_loading = false
+var scene_container: Node2D
+var transition: CanvasLayer
+
+# 卡里奥
+var kaliao_scene = preload("res://sence/people sence/kaliao.tscn")
+var kaliao: Node = null
+
+signal player_ready
+
+func _ready():
+	if get_tree().current_scene.name != "Main" and not OS.has_feature("editor"):
+		print("【SceneManager】当前不是主入口场景，不加载默认 World.tscn")
+		return
+
+	print("【SceneManager】✅ SceneManager 正常启动")
+
+	# 创建场景容器
+	scene_container = Node2D.new()
+	scene_container.name = "SceneContainer"
+	get_tree().root.add_child.call_deferred(scene_container)
+
+	# 获取过渡动画实例
+	transition = get_node("/root/Transition")
+	if not transition:
+		push_error("未找到过渡动画场景！")
+
+	# 实例化玩家（只做一次）
+	var player_scene = preload("res://sence/people sence/Player.tscn")
+	player = player_scene.instantiate()
+	player.add_to_group("player")      # 确保玩家在 player 组
+	Global.player = player             # 全局引用指向同一个对象
+
+	# 初始加载场景
+	load_scene("res://sence/countryard.tscn", "start", false, true, false)
+
+
+func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: bool = false, play_transition: bool = true):
+	if is_loading:
+		return
+
+	is_loading = true
+	print("=== 开始加载场景 ===")
+
+	# 淡出动画
+	if play_transition and transition and transition.has_method("fade_out"):
+		transition.fade_out()
+		await transition.animation_finished
+
+	# 禁用玩家输入
+	if player.has_method("set_controllable"):
+		player.set_controllable(false)
+
+	# 从旧场景移除玩家
+	if player.is_inside_tree():
+		player.get_parent().remove_child(player)
+
+	# 移除旧场景
+	if current_scene and current_scene.is_inside_tree():
+		scene_container.remove_child(current_scene)
+		current_scene.free()
+		current_scene = null
+
+	# 清空容器
+	for child in scene_container.get_children():
+		if is_instance_valid(child):
+			child.queue_free()
+	await get_tree().create_timer(0.1).timeout
+
+	# 加载新场景
+	var new_scene = load(path).instantiate()
+	scene_container.add_child(new_scene)
+	current_scene = new_scene
+	print("添加新场景: ", new_scene.name)
+
+	# 添加玩家到新场景
+	current_scene.add_child(player)
+	emit_signal("player_ready")
+	print("【SceneManager】玩家已添加到新场景，位置：", player.global_position)
+
+	# 设置玩家位置
+	await get_tree().process_frame
+	if spawn_id != "":
+		var spawn_points = get_tree().get_nodes_in_group("spawn_points")
+		var found_point = null
+		for point in spawn_points:
+			if point.has_method("get_spawn_id") and point.get_spawn_id() == spawn_id:
+				found_point = point
+				break
+		if found_point:
+			player.global_position = found_point.global_position
+			print("【SceneManager】✅ 玩家位置已设置到出生点: ", found_point.global_position)
+		else:
+			player.global_position = Vector2(120, -120)
+			print("【SceneManager】❌ 未找到出生点，使用默认位置")
+	else:
+		player.global_position = Vector2(120, -120)
+		print("【SceneManager】使用默认位置")
+
+	# 淡入动画
+	if play_transition and transition and transition.has_method("fade_in"):
+		transition.fade_in()
+		await transition.animation_finished
+
+	# 恢复输入
+	if player.has_method("set_controllable"):
+		player.set_controllable(true)
+
+	is_loading = false
+	print("=== 场景加载完成 ===")
+
+	# 加载卡里奥
+	if path == "res://sence/countryard.tscn":
+		_spawn_kaliao(Vector2(-43, 212))
+	elif path == "res://sence/World.tscn":
+		_spawn_kaliao(Vector2(21, -159))
+
+
+func _spawn_kaliao(pos: Vector2) -> void:
+	# 1) 先把场景里所有“在场卡里奥”都清掉（无论来源）
+	var all := get_tree().get_nodes_in_group("kaliao_in_scene")
+	for n in all:
+		if is_instance_valid(n):
+			n.queue_free()
+	# 等一帧，确保 queue_free 生效
+	await get_tree().process_frame
+
+	# 2) 再实例化唯一的一只（由 SceneManager 管）
+	kaliao = kaliao_scene.instantiate()
+	kaliao.name = "Kaliao@SM"  # 可视化区分，方便你在场景树里确认只有这一只
+	kaliao.global_position = pos
+	current_scene.add_child(kaliao)
+	Global.kaliao = kaliao
+	print("【SceneManager】✅ 实例化并设置 Global.kaliao 成功；在场数量=",
+		get_tree().get_nodes_in_group("kaliao_in_scene").size())
+
+
+func get_current_scene_path() -> String:
+	if current_scene and current_scene.has_method("get_scene_file_path"):
+		return current_scene.scene_file_path
+	return ""

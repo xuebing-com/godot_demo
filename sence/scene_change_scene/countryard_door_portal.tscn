@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3 uid="uid://dhpbj6vplmkco"]
+
+[ext_resource type="Script" path="res://script/scene_change_script/countryard_door_portal.gd" id="1_akre8"]
+[ext_resource type="Texture2D" uid="uid://dyf04ypwfc3bj" path="res://resource/countryard formal.png" id="2_lkyyy"]
+[ext_resource type="Script" path="res://script/scene_change_script/Out_SpawnPoint.gd" id="3_fwyk7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bya00"]
+size = Vector2(44, 50)
+
+[node name="DoorPortal" type="Node2D"]
+script = ExtResource("1_akre8")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_lkyyy")
+region_enabled = true
+region_rect = Rect2(132, 31, 48, 64)
+
+[node name="Out_SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(0, 42)
+script = ExtResource("3_fwyk7")
+spawn_id = "enter_door"
+
+[node name="InteractionArea" type="Area2D" parent="."]
+
+[node name="Label" type="Label" parent="InteractionArea"]
+visible = false
+offset_left = -24.0
+offset_top = -5.0
+offset_right = 33.0
+offset_bottom = 18.0
+scale = Vector2(0.308, 0.331908)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_bya00")

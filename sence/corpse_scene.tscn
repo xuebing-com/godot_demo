@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3 uid="uid://bf2cycaqbs0pw"]
+
+[ext_resource type="Texture2D" uid="uid://bdqm4ca0qkjup" path="res://resource/士兵灰尸.png" id="1_cpj7g"]
+
+[node name="CorpseScene" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = -1.13446
+texture = ExtResource("1_cpj7g")
+
+[node name="CorpseFocus" type="Marker2D" parent="."]

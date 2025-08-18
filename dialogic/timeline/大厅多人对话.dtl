@@ -1,0 +1,31 @@
+[signal arg_type="dict" arg="{"character":"卡里奥","signal":"focus_camera_on"}"]
+卡里奥: 父亲，南地的赫尔文公爵前些日子不是写信来求援了吗？我听说他和士兵们被困在金槿谷，连夜遣使求你出兵。
+[signal arg_type="dict" arg="{"character":"奥莉","signal":"focus_camera_on"}"]
+奥莉: 金槿谷战事凶险，出兵是大事，不该仓促决定……卡里奥，你何必在此时提起？
+[signal arg_type="dict" arg="{"character":"卡里奥","signal":"focus_camera_on"}"]
+卡里奥: 奥莉，你知道金槿谷离霜痕不远吧，我只是不想看着霜痕坐视不理。你若太过温和，会让人误以为——我们怕了。
+[signal arg_type="dict" arg="{"character":"奥莉","signal":"focus_camera_on"}"]
+奥莉: 我只是……不想让无辜的士兵牺牲。援军与否，当由父亲思量，不该随意决断。
+[signal arg_type="dict" arg="{"character":"伊莉丝","signal":"focus_camera_on"}"]
+伊莉丝: 赫尔文大人？
+伊莉丝: 他可是父亲的朋友！他需要我们，我们应该出兵！
+[signal arg_type="dict" arg="{"character":"卡里奥","signal":"focus_camera_on"}"]
+卡里奥: 哦？你也来插一嘴？这可是大人们的事。
+卡里奥: 还有你知道援军要多少粮草兵甲吗？这可不是过家家。
+[signal arg_type="dict" arg="{"character":"伊莉丝","signal":"focus_camera_on"}"]
+伊莉丝: 我知道！而且朋友有难就该帮！要是我们不出兵，将来谁还会信任霜痕！
+[signal arg_type="dict" arg="{"character":"艾伯特","signal":"focus_camera_on"}"]
+艾伯特: 无论出兵与否，我们都要考虑灰寒边界。现今很不安宁，山道上时常尸横雪野……比金槿谷离我们更近。
+[signal arg_type="dict" arg="{"character":"奥莉","signal":"focus_camera_on"}"]
+奥莉: 说得有理，我也……也不希望有人再无声的死在雪里。
+[signal arg_type="dict" arg="{"character":"卡里奥","signal":"focus_camera_on"}"]
+卡里奥: 你们总说危机，却没人敢真的担责。坐在城堡里纸上谈兵，可挡不住敌人的来势。
+[signal arg_type="dict" arg="{"character":"艾伯特","signal":"focus_camera_on"}"]
+艾伯特: 兵力有限，分两路只会让两边都保不住。兵力本来就不足，每边都援助，输的只会是我们。
+[signal arg_type="dict" arg="{"character":"卡里奥","signal":"focus_camera_on"}"]
+卡里奥: 倒是你，从头到尾一句话都没有。怎么？没封地也没战马，连意见也省了？
+[signal arg_type="dict" arg="{"character":"布鲁斯","signal":"focus_camera_on"}"]
+布鲁斯: 够了。卡里奥，你以为这是军议吗？在晚宴中争吵，还不觉羞耻？
+[signal arg_type="dict" arg="{"character":"父亲","signal":"focus_camera_on"}"]
+父亲: 我还坐在这里，你们就开始各自谈论分兵的事了？
+父亲: 你也一样，坐得远，不代表就能永远做旁观者。你们每一个人，终有一日，都要为霜痕负责。

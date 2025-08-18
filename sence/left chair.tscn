@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://b4wjbu35nhhm5"]
+
+[ext_resource type="Texture2D" uid="uid://c1anohng5pgr0" path="res://resource/sprite formal1.png" id="1_8mvwk"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_845cv"]
+size = Vector2(15, 1.5)
+
+[node name="beside chair" type="StaticBody2D"]
+position = Vector2(216, -312)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0.5, 1)
+texture = ExtResource("1_8mvwk")
+region_enabled = true
+region_rect = Rect2(86, 78, 21, 36)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_845cv")

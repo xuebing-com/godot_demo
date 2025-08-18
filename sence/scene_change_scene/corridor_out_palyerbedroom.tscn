@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3 uid="uid://itbtdh8r06de"]
+
+[ext_resource type="Script" path="res://script/scene_change_script/corridor_out_playerbedroom.gd" id="1_b211t"]
+[ext_resource type="Texture2D" uid="uid://c3onm1sbi8033" path="res://resource/hall gate.png" id="2_ywbce"]
+[ext_resource type="Script" path="res://script/scene_change_script/corridor_out_playerbedroom_entermarker.gd" id="3_2xmni"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bya00"]
+size = Vector2(32, 8)
+
+[node name="DoorPortal" type="Node2D"]
+rotation = -1.5708
+script = ExtResource("1_b211t")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_ywbce")
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(0, -5)
+script = ExtResource("3_2xmni")
+spawn_id = "走廊玩家房间入口"
+
+[node name="InteractionArea" type="Area2D" parent="."]
+
+[node name="Label" type="Label" parent="InteractionArea"]
+offset_left = 26.0
+offset_top = -23.0
+offset_right = 83.0
+rotation = 1.57199
+scale = Vector2(0.308, 0.331908)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_bya00")

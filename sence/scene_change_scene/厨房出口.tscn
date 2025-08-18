@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3 uid="uid://dbpkmf52wc1bw"]
+
+[ext_resource type="Script" path="res://script/scene_change_script/厨房出口.gd" id="1_xuext"]
+[ext_resource type="Texture2D" uid="uid://c3onm1sbi8033" path="res://resource/hall gate.png" id="2_dfjhy"]
+[ext_resource type="Script" path="res://script/scene_change_script/进入厨房的位置.gd" id="3_gl85f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bya00"]
+size = Vector2(32, 8)
+
+[node name="DoorPortal" type="Node2D"]
+rotation = 1.5708
+script = ExtResource("1_xuext")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_dfjhy")
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(0, -5)
+script = ExtResource("3_gl85f")
+spawn_id = "入口点"
+
+[node name="InteractionArea" type="Area2D" parent="."]
+
+[node name="Label" type="Label" parent="InteractionArea"]
+offset_left = -34.0
+offset_top = -8.99988
+offset_right = 23.0
+offset_bottom = 14.0001
+rotation = -1.57758
+scale = Vector2(0.308, 0.331908)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_bya00")

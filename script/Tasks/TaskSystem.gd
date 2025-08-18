@@ -1,0 +1,115 @@
+extends Node
+
+signal tip_changed(text: String)   # 提示文本更新时发出
+
+# 事件常量（减少拼写错误）
+const EVT_WINE_TAKEN        = &"WINE_TAKEN"
+const EVT_CORPSE_FOUND      = &"CORPSE_FOUND"
+const EVT_RETURNED_HALL     = &"RETURNED_TO_HALL"
+const EVT_TALK_ILIS_DONE    = &"TALK_ILIS_DONE"
+const EVT_BANQUET_DONE      = &"BANQUET_DONE"
+const EVT_LETTER_FOUND      = &"LETTER_FOUND"
+const EVT_CHOICE_SELECTED   = &"CHOICE_SELECTED"   # payload: {"choice": "follow"|"seat"}
+
+# 阶段ID（StringName，读起来直观）
+const ST_GO_KITCHEN     = &"GO_KITCHEN"
+const ST_SEE_CORPSE     = &"SEE_CORPSE"
+const ST_RETURN_HALL    = &"RETURN_HALL"
+const ST_TALK_ILIS      = &"TALK_ILIS"
+const ST_WATCH_QUARREL  = &"WATCH_QUARREL"
+const ST_FIND_LETTER    = &"FIND_LETTER"
+const ST_FOLLOW         = &"FOLLOW"
+const ST_SEAT           = &"SEAT"
+const ST_DONE           = &"DONE"
+const ST_NONE           = &"NONE"
+
+var _stage: StringName = ST_NONE   # 当前所处阶段
+
+# 每个阶段的“提示文本”和“事件→下阶段”映射
+var STAGES := {
+	ST_GO_KITCHEN: {
+		"text": "前往厨房取酒（按E拿取）。",
+		"transitions": { str(EVT_WINE_TAKEN): ST_SEE_CORPSE }
+	},
+	ST_SEE_CORPSE: {
+		"text": "离开厨房的路上留意动静（触发发现尸体）。",
+		"transitions": { str(EVT_CORPSE_FOUND): ST_RETURN_HALL }
+	},
+	ST_RETURN_HALL: {
+		"text": "回到大厅。",
+		"transitions": { str(EVT_RETURNED_HALL): ST_TALK_ILIS }
+	},
+	ST_TALK_ILIS: {
+		"text": "与伊莉丝对话。",
+		"transitions": { str(EVT_TALK_ILIS_DONE): ST_WATCH_QUARREL }
+	},
+	ST_WATCH_QUARREL: {
+		"text": "观看宴会争吵（剧情）。",
+		"transitions": { str(EVT_BANQUET_DONE): ST_FIND_LETTER }
+	},
+	ST_FIND_LETTER: {
+		"text": "在大厅寻找隐藏信件。",
+		"transitions": { str(EVT_LETTER_FOUND): &"BRANCH" }  # 进入分支判定
+	},
+	ST_FOLLOW: {
+		"text": "选择：跟上那个人。",
+		"transitions": {}  # 先不做后续条件，MVP到此即可
+	},
+	ST_SEAT: {
+		"text": "选择：回到座位。",
+		"transitions": {}
+	},
+	ST_DONE: {
+		"text": "",
+		"transitions": {}
+	}
+}
+
+func _ready() -> void:
+	TaskBus.connect("game_event", Callable(self, "_on_game_event"))
+	# 你想从“去拿酒”开始就提示的话：
+	activate(ST_GO_KITCHEN)
+
+func activate(start_stage: StringName) -> void:
+	_stage = start_stage
+	_emit_tip()
+
+func get_current_tip() -> String:
+	if _stage == ST_NONE or _stage == ST_DONE:
+		return ""
+	var st = STAGES.get(_stage)
+	return st["text"] if st else ""
+
+@warning_ignore("shadowed_variable_base_class")
+func _on_game_event(name: StringName, payload: Dictionary) -> void:
+	# 特判分支：在 FIND_LETTER 收到 LETTER_FOUND 后进入“根据选择定阶段”
+	if _stage == ST_FIND_LETTER and name == EVT_LETTER_FOUND:
+		# 下一步等待 UI/对话做出选择；先不立刻变更提示，等CHOICE_SELECTED
+		# 也可以在此临时显示“做出选择”，这里保持简洁：直接等待选择事件
+		return
+
+	if name == EVT_CHOICE_SELECTED and (_stage == ST_FIND_LETTER):
+		var choice := str(payload.get("choice", ""))
+		if choice == "follow":
+			_stage = ST_FOLLOW
+			_emit_tip()
+		elif choice == "seat":
+			_stage = ST_SEAT
+			_emit_tip()
+		return
+
+	# 普通线性推进
+	var st = STAGES.get(_stage, null)
+	if st:
+		var trans: Dictionary = st["transitions"]
+		if trans.has(str(name)):
+			_stage = trans[str(name)]
+			# BRANCH 这种占位写法：如果你在 STAGES 里写了 &"BRANCH"，这里接到就是 BRANCH
+			# 但我们上面选择用“等 EVT_CHOICE_SELECTED 再落位”，所以避免直接进BRANCH态。
+			# 因此，如果跳到不存在的阶段，直接忽略。
+			if not STAGES.has(_stage):
+				return
+			_emit_tip()
+
+func _emit_tip() -> void:
+	emit_signal("tip_changed", get_current_tip())

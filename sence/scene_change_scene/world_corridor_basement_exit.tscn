@@ -1,0 +1,34 @@
+[gd_scene load_steps=5 format=3 uid="uid://basng75n8dewo"]
+
+[ext_resource type="Script" path="res://script/scene_change_script/world_corridor_basement_exit.gd" id="1_t721r"]
+[ext_resource type="Texture2D" uid="uid://c3onm1sbi8033" path="res://resource/hall gate.png" id="2_mtfa3"]
+[ext_resource type="Script" path="res://script/scene_change_script/world_corridor_basement_marker.gd" id="3_uykje"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bya00"]
+size = Vector2(32, 8)
+
+[node name="DoorPortal" type="Node2D"]
+rotation = 1.5708
+script = ExtResource("1_t721r")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_mtfa3")
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(0, -5)
+script = ExtResource("3_uykje")
+spawn_id = "大厅走廊地下室出口"
+
+[node name="InteractionArea" type="Area2D" parent="."]
+
+[node name="Label" type="Label" parent="InteractionArea"]
+offset_left = -34.0
+offset_top = -8.99988
+offset_right = 23.0
+offset_bottom = 14.0001
+rotation = -1.57758
+scale = Vector2(0.308, 0.331908)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_bya00")

@@ -1,0 +1,19 @@
+extends Node
+#以下是对玩家和卡里奥这两个核心节点的引用，这样的好处是方便以后在任何场景使用他们
+#Global.player = player_instance，这就是使用的方法
+#Global.kaliao = kaliao_instance
+#Global.kaliao.global_position，还可以这样使用
+#Global.player.global_position
+var player : CharacterBody2D= null
+var kaliao : Node = null
+var kaliao_choice: String = ""  # follow / return
+signal kaliao_left_hall
+
+var kaliao_state = {
+	"has_ordered_wine": false,# 检测玩家是否被要求去拿过酒
+	"has_talked": false ,# 卡里奥是否已经说过kario_order这段对话
+	"should_remove_kario": false,#卡里奥节点在内庭没被删除
+	"has_taken_letter": false, # 是否已经触发夺信事件
+	"should_kaliao_move_to_player": false, # 是否应该自动靠近玩家
+	"kaliao_has_reached_player": false ,# 是否已经到达玩家身边
+}

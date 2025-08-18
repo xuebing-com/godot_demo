@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://bgndk7xvfphcl"]
+
+[ext_resource type="Texture2D" uid="uid://c1anohng5pgr0" path="res://resource/sprite formal1.png" id="1_4kw4c"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g5ajk"]
+size = Vector2(43, 176)
+
+[node name="down tablie" type="StaticBody2D"]
+position = Vector2(57, -120)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 85)
+texture = ExtResource("1_4kw4c")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 204)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-0.5, 85)
+shape = SubResource("RectangleShape2D_g5ajk")
