@@ -7,9 +7,12 @@ var is_loading = false
 var scene_container: Node2D
 var transition: CanvasLayer
 
-# 卡里奥
+# 卡里奥的实例化
 var kaliao_scene = preload("res://sence/people sence/kaliao.tscn")
 var kaliao: Node = null
+
+#神秘人的实例化
+var mysteryman: Node2D = null  # 与 Global.mysteryman 对齐
 
 signal player_ready
 
@@ -119,8 +122,10 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 		_spawn_kaliao(Vector2(-43, 212))
 	elif path == "res://sence/World.tscn":
 		_spawn_kaliao(Vector2(21, -159))
-
-
+	elif path =="res://sence/basement.tscn":
+		_spawn_kaliao(Vector2(0,15))
+		
+#卡里奥实例化的方法
 func _spawn_kaliao(pos: Vector2) -> void:
 	# 1) 先把场景里所有“在场卡里奥”都清掉（无论来源）
 	var all := get_tree().get_nodes_in_group("kaliao_in_scene")
@@ -138,6 +143,50 @@ func _spawn_kaliao(pos: Vector2) -> void:
 	Global.kaliao = kaliao
 	print("【SceneManager】✅ 实例化并设置 Global.kaliao 成功；在场数量=",
 		get_tree().get_nodes_in_group("kaliao_in_scene").size())
+	
+ #神秘人在地下室的实例化方法
+func _spawn_mysteryman(pos: Vector2, parent: Node = null) -> void:
+	# 已存在：只更新位置
+	if is_instance_valid(mysteryman):
+		mysteryman.global_position = pos
+		print("[SceneManager] reuse mysteryman @", pos)
+		# 如有指定父节点且不一致，可择需重挂：
+		if parent and mysteryman.get_parent() != parent:
+			mysteryman.get_parent().remove_child(mysteryman)
+			parent.add_child(mysteryman)
+			print("[SceneManager] reparent to", parent.name)
+		return
+
+	# 路径务必确认：用编辑器“Copy Path”覆盖掉这里
+	var scene_path := "res://sence/people sence/mysteryman.tscn"
+	var ps := load(scene_path)
+	if ps == null:
+		push_error("[SceneManager] ❌ 加载神秘人失败，路径错误：%s" % scene_path)
+		return
+
+	mysteryman = (ps as PackedScene).instantiate() as Node2D
+	mysteryman.global_position = pos
+
+	# 选父节点：优先用传入的 parent，没有则退回 current_scene
+	if parent:
+		parent.add_child(mysteryman)
+		print("[SceneManager] spawned mysteryman under parent", parent.name, "@", pos)
+	else:
+		get_tree().current_scene.add_child(mysteryman)
+		print("[SceneManager] spawned mysteryman under current_scene @", pos)
+
+	if typeof(Global) != TYPE_NIL:
+		Global.mysteryman = mysteryman
+#卡里奥从地下室删除节点的方法		
+func despawn_kaliao() -> void:
+	if is_instance_valid(Global.kaliao):
+		Global.kaliao.queue_free()
+	Global.kaliao = null
+#神秘人从地下室删除的方法
+func despawn_mysteryman() -> void:
+	if is_instance_valid(Global.mysteryman):
+		Global.mysteryman.queue_free()
+	Global.mysteryman = null
 
 
 func get_current_scene_path() -> String:

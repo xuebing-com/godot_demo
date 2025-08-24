@@ -28,6 +28,8 @@ NpcState="*res://script/npc_state.gd"
 UiRoot="*res://sence/UIRoot.tscn"
 TaskBus="*res://script/Tasks/TaskBus.gd"
 TaskSystem="*res://script/Tasks/TaskSystem.gd"
+ItemManager="*res://script/ItemManager.gd"
+DialogicGuard="*res://script/DialogicGuard.gd"
 
 [dialogic]
 
@@ -40,9 +42,12 @@ directories/dch_directory={
 "布鲁斯": "res://dialogic/character/bulusi.dch",
 "我": "res://dialogic/character/玩家.dch",
 "父亲": "res://dialogic/character/father.dch",
+"神秘人": "res://dialogic/character/神秘人.dch",
 "艾伯特": "res://dialogic/character/aibote.dch"
 }
 directories/dtl_directory={
+"follow_choice": "res://dialogic/timeline/follow_choice.dtl",
+"follow_choice2": "res://dialogic/timeline/follow_choice2.dtl",
 "kario_first_line_with_choices": "res://dialogic/timeline/kario_first_line_with_choices.dtl",
 "kario_order": "res://dialogic/timeline/kario_order.dtl",
 "kario_take_letter": "res://dialogic/timeline/kario_take_letter.dtl",
@@ -55,7 +60,9 @@ directories/dtl_directory={
 }
 layout/style_list=["res://dialogic/样式/New_File.tres", "res://dialogic/样式/head_small.tres"]
 layout/default_style="res://dialogic/样式/New_File.tres"
-variables={}
+variables={
+"follow_choice": ""
+}
 
 [display]
 

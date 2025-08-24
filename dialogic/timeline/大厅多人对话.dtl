@@ -21,7 +21,7 @@
 [signal arg_type="dict" arg="{"character":"卡里奥","signal":"focus_camera_on"}"]
 卡里奥: 你们总说危机，却没人敢真的担责。坐在城堡里纸上谈兵，可挡不住敌人的来势。
 [signal arg_type="dict" arg="{"character":"艾伯特","signal":"focus_camera_on"}"]
-艾伯特: 兵力有限，分两路只会让两边都保不住。兵力本来就不足，每边都援助，输的只会是我们。
+艾伯特: 兵力有限，分两路只会让两边都保不住。每边都援助，输的只会是我们。
 [signal arg_type="dict" arg="{"character":"卡里奥","signal":"focus_camera_on"}"]
 卡里奥: 倒是你，从头到尾一句话都没有。怎么？没封地也没战马，连意见也省了？
 [signal arg_type="dict" arg="{"character":"布鲁斯","signal":"focus_camera_on"}"]

@@ -10,6 +10,10 @@ const EVT_TALK_ILIS_DONE    = &"TALK_ILIS_DONE"
 const EVT_BANQUET_DONE      = &"BANQUET_DONE"
 const EVT_LETTER_FOUND      = &"LETTER_FOUND"
 const EVT_CHOICE_SELECTED   = &"CHOICE_SELECTED"   # payload: {"choice": "follow"|"seat"}
+const EVT_CHOICE            = &"CHOICE"
+const EVT_EAVESDROP        = &"EAVESDROP"
+const EVT_OBSERVE          = &"OBSERVE"
+const EVT_BROOCH           = &"BROOCH"
 
 # 阶段ID（StringName，读起来直观）
 const ST_GO_KITCHEN     = &"GO_KITCHEN"
@@ -20,6 +24,10 @@ const ST_WATCH_QUARREL  = &"WATCH_QUARREL"
 const ST_FIND_LETTER    = &"FIND_LETTER"
 const ST_FOLLOW         = &"FOLLOW"
 const ST_SEAT           = &"SEAT"
+const ST_CHOICE         = &"CHOICE"
+const ST_EAVESDROP	    =&"EAVESDROP"
+const ST_OBSERVE        = &"OBSERVE"
+const ST_BROOCH         = &"BROOCH"
 const ST_DONE           = &"DONE"
 const ST_NONE           = &"NONE"
 
@@ -52,17 +60,30 @@ var STAGES := {
 		"transitions": { str(EVT_LETTER_FOUND): &"BRANCH" }  # 进入分支判定
 	},
 	ST_FOLLOW: {
-		"text": "选择：跟上那个人。",
+		"text": "选择：跟上卡里奥，去地下室",
 		"transitions": {}  # 先不做后续条件，MVP到此即可
 	},
 	ST_SEAT: {
 		"text": "选择：回到座位。",
 		"transitions": {}
 	},
-	ST_DONE: {
-		"text": "",
+	ST_CHOICE: {
+		"text": "选择",
+		"transitions": {}
+	},
+	ST_EAVESDROP: {
+		"text": "选择:偷听",
+		"transitions": {}
+	},
+	ST_OBSERVE: {
+		"text": "选择：静观其变",
+		"transitions": {}
+	},
+	ST_BROOCH: {
+		"text": "找到掉落的胸针",
 		"transitions": {}
 	}
+	
 }
 
 func _ready() -> void:
@@ -97,6 +118,7 @@ func _on_game_event(name: StringName, payload: Dictionary) -> void:
 			_stage = ST_SEAT
 			_emit_tip()
 		return
+	print("【TaskSystem】 recv", name)
 
 	# 普通线性推进
 	var st = STAGES.get(_stage, null)
@@ -110,6 +132,30 @@ func _on_game_event(name: StringName, payload: Dictionary) -> void:
 			if not STAGES.has(_stage):
 				return
 			_emit_tip()
+			
+		# === 地下室选择三段式 ===
+	if name == EVT_CHOICE:
+		_stage = ST_CHOICE             # 「选择：偷听 / 静观其变」
+		_emit_tip()
+		return
+
+	if name == EVT_EAVESDROP:
+		_stage = ST_EAVESDROP          # 「选择：偷听」
+		_emit_tip()
+		return
+
+	if name == EVT_OBSERVE:
+		_stage = ST_BROOCH             # 直接切主目标为「找到掉落的胸针」
+		_emit_tip()
+		return
+
+	if name == EVT_BROOCH:
+		# 这里你看需求：可以保持 ST_BROOCH 不变，只是 UI 勾选子目标；
+		# 或者进入下一个阶段（现在没有就先不动）
+		_emit_tip()
+		return
 
 func _emit_tip() -> void:
 	emit_signal("tip_changed", get_current_tip())
+	
+

@@ -69,8 +69,16 @@ func _notification(what):
 			print("⚠️ 玩家即将被删除！")
 		NOTIFICATION_POST_ENTER_TREE:
 			print("✅ 玩家进入场景树")
+
+#玩家相机禁用和启用的方法			
+func set_camera_active(on: bool) -> void:
+	var cam := $Camera2D
+	if "enabled" in cam:
+		cam.enabled = on
+	elif "current" in cam:
+		cam.current = on
 			
-			# 添加这个方法供NPC调用
+# 玩家移动禁用和启用的方法
 func set_movement_enabled(enabled):
 	can_move = enabled
 	# 可选：当禁用移动时停止所有速度

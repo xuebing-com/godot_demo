@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://d1fnxxtk8cfab"]
+
+[ext_resource type="Texture2D" uid="uid://k8puj4e6hmls" path="res://resource/people sprites/神秘人.png" id="1_ssuap"]
+
+[node name="Mysteryman" type="Sprite2D"]
+texture = ExtResource("1_ssuap")

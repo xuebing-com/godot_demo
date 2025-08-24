@@ -6,8 +6,12 @@ extends Node
 #Global.player.global_position
 var player : CharacterBody2D= null
 var kaliao : Node = null
+var mysteryman :Node =null
 var kaliao_choice: String = ""  # follow / return
 signal kaliao_left_hall
+
+var brooch_spawned: bool = false   # 是否已经生成过胸针（防止重复生成）
+var has_brooch: bool = false       # 玩家是否已经拾到胸针
 
 var kaliao_state = {
 	"has_ordered_wine": false,# 检测玩家是否被要求去拿过酒

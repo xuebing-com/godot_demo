@@ -1,0 +1,12 @@
+- 偷听
+	set {follow_choice} = "eavesdrop"
+	[signal arg_type="dict" arg="{"task_follow_choice":"eavesdrop"}"]
+	神秘人: ...那...封信...
+	卡里奥: ...是...灰尸...他们...
+	神秘人: ...不过...国王要
+	[signal arg="exit"]
+- 静观其变
+	set {follow_choice} = "observe"
+	[signal arg_type="dict" arg="{"task_follow_choice":"observe"}"]
+	[signal arg_type="dict" arg="{"follow_choice":"observe"}"]
+	[signal arg="exit"]
