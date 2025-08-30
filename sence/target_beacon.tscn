@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3 uid="uid://c2gnys3kvl73y"]
+
+[ext_resource type="Texture2D" uid="uid://dte52wrbwvds1" path="res://resource/TragetBeacon.png" id="1_bvo7j"]
+[ext_resource type="Script" path="res://script/TragetBeacon.gd" id="1_gc87l"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_8k1kf"]
+
+[node name="TargetBeacon" type="Node2D"]
+script = ExtResource("1_gc87l")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_bvo7j")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+scale = Vector2(1.3695, 1.2921)
+shape = SubResource("CircleShape2D_8k1kf")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="."]

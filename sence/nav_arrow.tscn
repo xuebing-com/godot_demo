@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://dsgg5d65ynu06"]
+
+[ext_resource type="Texture2D" uid="uid://cdhoi5b351n7x" path="res://resource/Navarrow.png" id="1_aerv7"]
+[ext_resource type="Script" path="res://script/Arrow.gd" id="2_72kp5"]
+
+[node name="NavArrow" type="TextureRect"]
+texture = ExtResource("1_aerv7")
+script = ExtResource("2_72kp5")

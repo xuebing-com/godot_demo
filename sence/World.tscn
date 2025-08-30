@@ -1,7 +1,9 @@
-[gd_scene load_steps=24 format=3 uid="uid://b47xqlbewduns"]
+[gd_scene load_steps=26 format=3 uid="uid://b47xqlbewduns"]
 
 [ext_resource type="Script" path="res://script/World.gd" id="1_0nb5x"]
 [ext_resource type="Texture2D" uid="uid://c3onm1sbi8033" path="res://resource/hall gate.png" id="1_0pr04"]
+[ext_resource type="PackedScene" uid="uid://dsgg5d65ynu06" path="res://sence/nav_arrow.tscn" id="2_7wenb"]
+[ext_resource type="PackedScene" uid="uid://c2gnys3kvl73y" path="res://sence/target_beacon.tscn" id="3_6vb06"]
 [ext_resource type="Texture2D" uid="uid://c4012g5gga20t" path="res://resource/hall true formal.png" id="8_3jsgw"]
 [ext_resource type="PackedScene" uid="uid://daihd1wm3vdyd" path="res://sence/people sence/yilisi.tscn" id="9_3h7mm"]
 [ext_resource type="PackedScene" uid="uid://b2tpp52bggbsx" path="res://sence/up table.tscn" id="9_l48k8"]
@@ -249,6 +251,10 @@ b = Vector2(2.47955e-05, 9.97205)
 z_index = -2
 y_sort_enabled = true
 script = ExtResource("1_0nb5x")
+target_marker_path = NodePath("return_marker")
+nav_arrow_scene = ExtResource("2_7wenb")
+target_beacon_scene = ExtResource("3_6vb06")
+ui_root_path = NodePath("UIRoot")
 
 [node name="TileMap" type="TileMap" parent="."]
 y_sort_enabled = true
@@ -429,3 +435,6 @@ position = Vector2(-104, -316)
 
 [node name="12" type="Node2D" parent="KaliaoLeaveRoute"]
 position = Vector2(-185, -316)
+
+[node name="return_marker" type="Marker2D" parent="."]
+position = Vector2(347, -294)

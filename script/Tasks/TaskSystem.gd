@@ -14,6 +14,7 @@ const EVT_CHOICE            = &"CHOICE"
 const EVT_EAVESDROP        = &"EAVESDROP"
 const EVT_OBSERVE          = &"OBSERVE"
 const EVT_BROOCH           = &"BROOCH"
+const EVT_FIND_SOUND       = &"FIND_SOUND"      #寻找声音来源
 
 # 阶段ID（StringName，读起来直观）
 const ST_GO_KITCHEN     = &"GO_KITCHEN"
@@ -30,6 +31,7 @@ const ST_OBSERVE        = &"OBSERVE"
 const ST_BROOCH         = &"BROOCH"
 const ST_DONE           = &"DONE"
 const ST_NONE           = &"NONE"
+const ST_FIND_SOUND      = &"FIND_SOUND"      #寻找声音来源
 
 var _stage: StringName = ST_NONE   # 当前所处阶段
 
@@ -65,7 +67,7 @@ var STAGES := {
 	},
 	ST_SEAT: {
 		"text": "选择：回到座位。",
-		"transitions": {}
+		"transitions": {str(EVT_FIND_SOUND): ST_FIND_SOUND}#对话结束后进入“寻找声音来源”
 	},
 	ST_CHOICE: {
 		"text": "选择",
@@ -82,7 +84,11 @@ var STAGES := {
 	ST_BROOCH: {
 		"text": "找到掉落的胸针",
 		"transitions": {}
-	}
+	},
+	ST_FIND_SOUND: {
+	"text": "寻找声音来源",
+	"transitions": {}  # 先不做后续条件，MVP到此
+	},
 	
 }
 
