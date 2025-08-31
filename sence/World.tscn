@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3 uid="uid://b47xqlbewduns"]
+[gd_scene load_steps=30 format=3 uid="uid://b47xqlbewduns"]
 
 [ext_resource type="Script" path="res://script/World.gd" id="1_0nb5x"]
 [ext_resource type="Texture2D" uid="uid://c3onm1sbi8033" path="res://resource/hall gate.png" id="1_0pr04"]
@@ -19,6 +19,10 @@
 [ext_resource type="PackedScene" uid="uid://basng75n8dewo" path="res://sence/scene_change_scene/world_corridor_basement_exit.tscn" id="15_almc7"]
 [ext_resource type="PackedScene" uid="uid://dqknat4o6c2dp" path="res://sence/interactable_letter.tscn" id="15_ihfuc"]
 [ext_resource type="PackedScene" uid="uid://bhgfbr3pqysdb" path="res://sence/UIRoot.tscn" id="16_5asje"]
+[ext_resource type="Script" path="res://script/return_show.gd" id="20_hrh44"]
+[ext_resource type="PackedScene" uid="uid://clgdqs64lshjv" path="res://sence/people sence/mother.tscn" id="21_rhwt4"]
+[ext_resource type="PackedScene" uid="uid://c64r0jecvvixt" path="res://sence/people sence/mester.tscn" id="22_s1xrc"]
+[ext_resource type="PackedScene" uid="uid://c7gv76xifg7uk" path="res://sence/Items/seal.tscn" id="23_qgd1n"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dbjvq"]
 texture = ExtResource("1_0pr04")
@@ -251,10 +255,11 @@ b = Vector2(2.47955e-05, 9.97205)
 z_index = -2
 y_sort_enabled = true
 script = ExtResource("1_0nb5x")
-target_marker_path = NodePath("return_marker")
+target_marker_path = NodePath("return_show/return_marker")
 nav_arrow_scene = ExtResource("2_7wenb")
 target_beacon_scene = ExtResource("3_6vb06")
 ui_root_path = NodePath("UIRoot")
+return_show_path = NodePath("return_show")
 
 [node name="TileMap" type="TileMap" parent="."]
 y_sort_enabled = true
@@ -436,5 +441,34 @@ position = Vector2(-104, -316)
 [node name="12" type="Node2D" parent="KaliaoLeaveRoute"]
 position = Vector2(-185, -316)
 
-[node name="return_marker" type="Marker2D" parent="."]
+[node name="return_show" type="Node2D" parent="."]
+script = ExtResource("20_hrh44")
+camera_marker_path = NodePath("camera_marker")
+return_marker_path = NodePath("return_marker")
+mother_marker_path = NodePath("mather_marker")
+master_marker_path = NodePath("mester_marker")
+mother_scene = ExtResource("21_rhwt4")
+master_scene = ExtResource("22_s1xrc")
+seal_scene = ExtResource("23_qgd1n")
+item_root_path = NodePath("../Itemroot")
+
+[node name="mather_marker" type="Marker2D" parent="return_show"]
+position = Vector2(435, -319)
+
+[node name="mester_marker" type="Marker2D" parent="return_show"]
+position = Vector2(462, -319)
+
+[node name="camera_marker" type="Marker2D" parent="return_show"]
+position = Vector2(450, -319)
+
+[node name="return_marker" type="Marker2D" parent="return_show"]
 position = Vector2(347, -294)
+
+[node name="seal_marker" type="Marker2D" parent="return_show"]
+position = Vector2(450, -309)
+
+[node name="Itemroot" type="Node2D" parent="."]
+
+[node name="seal" parent="." instance=ExtResource("23_qgd1n")]
+visible = false
+position = Vector2(444, -313)

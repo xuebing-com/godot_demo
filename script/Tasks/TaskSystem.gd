@@ -17,21 +17,21 @@ const EVT_BROOCH           = &"BROOCH"
 const EVT_FIND_SOUND       = &"FIND_SOUND"      #寻找声音来源
 
 # 阶段ID（StringName，读起来直观）
-const ST_GO_KITCHEN     = &"GO_KITCHEN"
-const ST_SEE_CORPSE     = &"SEE_CORPSE"
-const ST_RETURN_HALL    = &"RETURN_HALL"
-const ST_TALK_ILIS      = &"TALK_ILIS"
-const ST_WATCH_QUARREL  = &"WATCH_QUARREL"
-const ST_FIND_LETTER    = &"FIND_LETTER"
-const ST_FOLLOW         = &"FOLLOW"
-const ST_SEAT           = &"SEAT"
-const ST_CHOICE         = &"CHOICE"
-const ST_EAVESDROP	    =&"EAVESDROP"
-const ST_OBSERVE        = &"OBSERVE"
-const ST_BROOCH         = &"BROOCH"
+const ST_GO_KITCHEN     = &"GO_KITCHEN"#去厨房
+const ST_SEE_CORPSE     = &"SEE_CORPSE"#看见尸体
+const ST_RETURN_HALL    = &"RETURN_HALL"#回到大厅
+const ST_TALK_ILIS      = &"TALK_ILIS"#和伊莉丝对话
+const ST_WATCH_QUARREL  = &"WATCH_QUARREL"#对人对话
+const ST_FIND_LETTER    = &"FIND_LETTER"#找到隐藏的信
+const ST_FOLLOW         = &"FOLLOW"#选择：跟随他
+const ST_SEAT           = &"SEAT"#选择：回座位
+const ST_CHOICE         = &"CHOICE"#选择：跟随他>选择
+const ST_EAVESDROP	    =&"EAVESDROP"#选择：跟随他>选择：偷听
+const ST_OBSERVE        = &"OBSERVE"#选择：跟随他>选择：静观其变
+const ST_BROOCH         = &"BROOCH"#选择：跟随他>选择：静观其变>	拾取胸针
 const ST_DONE           = &"DONE"
 const ST_NONE           = &"NONE"
-const ST_FIND_SOUND      = &"FIND_SOUND"      #寻找声音来源
+const ST_FIND_SOUND      = &"FIND_SOUND"#选择：回座位>寻找声音来源
 
 var _stage: StringName = ST_NONE   # 当前所处阶段
 

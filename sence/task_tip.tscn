@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://ccss5i7hvykip"]
 
-[ext_resource type="Script" path="res://script/Tasks/task_tip.gd" id="1_u274h"]
+[ext_resource type="Script" path="res://script/Tasks/TaskTip.gd" id="1_u274h"]
 
 [node name="TaskTip" type="CanvasLayer"]
 scale = Vector2(2, 2)

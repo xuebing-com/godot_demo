@@ -1,5 +1,12 @@
 - 偷听
+	set {return_choice} = "eavesdrop"
+	[signal arg_type="dict" arg="{"task_return_choice":"eavesdrop"}"]
 	大学士: 这是国王的命令
 	大学士: 这件事没那么简单，坦斯大人别无选择
 	大学士: 一旦没选对，我们都会受到牵扯
+	[signal arg="return_exit"]
 - 静观其变
+	set {return_choice} = "observe"
+	[signal arg_type="dict" arg="{"task_return_choice":"observe"}"]
+	[signal arg_type="dict" arg="{"return_choice":"observe"}"]
+	[signal arg="return_exit"]

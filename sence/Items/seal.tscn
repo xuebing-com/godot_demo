@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3 uid="uid://c7gv76xifg7uk"]
+
+[ext_resource type="Texture2D" uid="uid://dlt8rd5j1j0bl" path="res://resource/大厅国王纹章掉落.png" id="1_8lrae"]
+[ext_resource type="Script" path="res://script/seal.gd" id="1_rf1uo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_3hqy6"]
+
+[node name="seal" type="Area2D"]
+script = ExtResource("1_rf1uo")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_8lrae")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-9, -6)
+shape = SubResource("CircleShape2D_3hqy6")
+
+[node name="Label" type="Label" parent="."]
+visible = false
+offset_left = -1.0
+offset_top = -30.0
+offset_right = 61.0
+offset_bottom = -7.0
+scale = Vector2(0.590971, 0.590971)
+text = "按E拾取 "

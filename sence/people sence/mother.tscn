@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://clgdqs64lshjv"]
+
+[ext_resource type="Texture2D" uid="uid://bjd2m5c4xhp6j" path="res://resource/people sprites/mother.png" id="1_4q5s8"]
+
+[node name="mother" type="Sprite2D"]
+texture = ExtResource("1_4q5s8")

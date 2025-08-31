@@ -34,3 +34,26 @@ func spawn_brooch(pos: Vector2, parent: Node) -> void:
 
 	Global.brooch_spawned = true
 	print("【ItemManager】 ✅ 胸针已生成 @", pos)
+	
+# === 纹章：生成 ===
+func spawn_seal(pos: Vector2, parent: Node, once_key: String = "seal_default") -> void:
+	# 如果你以后在 Global 里加 has_seal，可放开下面两行做“已拾取不再生成”的硬判断
+	if "has_seal" in Global and Global.has_seal:
+		print("【ItemManager】 已经拾到纹章，不再生成")
+		return
+	if not ensure_once(once_key, func() -> void: _do_spawn_seal(pos, parent)):
+		print("【ItemManager】 纹章已按 key='", once_key, "' 生成过，本次跳过")
+		return
+
+func _do_spawn_seal(pos: Vector2, parent: Node) -> void:
+	var path := "res://sence/Items/seal.tscn"
+	var ps := load(path)
+	if ps == null:
+		push_error("【ItemManager】 ❌ 纹章资源路径错误：" + path)
+		return
+	var seal := (ps as PackedScene).instantiate() as Node2D
+	seal.global_position = pos
+	(parent if parent else get_tree().current_scene).add_child(seal)
+	if seal is CanvasItem:
+		(seal as CanvasItem).z_index = 50
+	print("【ItemManager】 ✅ 纹章已生成 @", pos)

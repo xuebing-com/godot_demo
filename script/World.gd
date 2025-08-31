@@ -24,6 +24,10 @@ var player: Node2D = null
 # —— 状态位（防重复触发）——
 var return_flow_started: bool = false
 
+# —— return_show 的节点引用（演出控制器）——
+@export var return_show_path: NodePath
+var return_show: Node = null
+
 func _ready():
 	
 	TaskBus.emit_event(&"RETURNED_TO_HALL")
@@ -68,6 +72,17 @@ func _ready():
 
 	if ui_root == null:
 		push_error("【World】找不到 UIRoot（CanvasLayer）。请在 Inspector 里设置 ui_root_path 或把 CanvasLayer 命名为 'UIRoot'。")
+		
+		# 引用 return_show（优先用导入的 NodePath；找不到就用组名 'return_show'）
+	if return_show_path != NodePath():
+		return_show = get_node_or_null(return_show_path)
+	if return_show == null:
+		var rs := get_tree().get_nodes_in_group("return_show")
+		if rs.size() > 0:
+			return_show = rs[0]
+	if return_show == null:
+		push_warning("【World】找不到 return_show。请在 Inspector 里设置 return_show_path，或把该节点加入组 'return_show'。")
+
 
 	 #卡里奥到门口消失之后显示选择ui 
 func _on_kaliao_left_hall() -> void:
@@ -212,14 +227,25 @@ func _on_target_screen_visible(v: bool) -> void:
 		nav_arrow.call("set_target_on_screen", v)
 
 func _on_beacon_reached() -> void:
-	# 玩家抵达 → 统一关闭 A+B（后续你在这里弹“偷听/静观其变”）
+	# 先统一关闭导航（箭头 + 信标）
+	_teardown_nav()
+	# 再启动大厅演出：相机 → 对话（return2.dtl）
+	_start_return_show()
+	
+# 收拢你原先在 _on_beacon_reached() 里的导航清理代码
+func _teardown_nav() -> void:
 	if nav_arrow:
 		nav_arrow.call("set_active", false)
 		nav_arrow.visible = false
-		# 也可以 queue_free，取决于你是否会复用
 		nav_arrow.queue_free()
 		nav_arrow = null
-
 	if beacon and beacon.is_inside_tree():
 		beacon.queue_free()
 		beacon = null
+
+func _start_return_show() -> void:
+	if return_show and return_show.has_method("start_show"):
+		return_show.start_show()
+	else:
+		push_warning("【World】return_show 未就绪或没有 start_show()，无法开始大厅演出。")
+

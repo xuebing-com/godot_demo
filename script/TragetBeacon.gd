@@ -16,3 +16,5 @@ func _ready() -> void:
 func _on_area_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):          # 你之前已经把玩家加入了 "player" 组
 		emit_signal("reached")
+		# —— 可选：只触发一次（避免二次进入再次触发）
+		area.set_deferred("monitoring", false)
