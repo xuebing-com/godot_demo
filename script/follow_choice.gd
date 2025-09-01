@@ -12,6 +12,9 @@ var _npcs_cleared := false#卡里奥和神秘人清除
 var _sent_eavesdrop := false
 var _sent_observe := false
 
+var _last_choice: String = ""   # "eavesdrop" | "observe" | ""
+var _back_sent := false
+
 signal choice_selected(option: Dictionary)
 
 func _ready() -> void:
@@ -75,8 +78,14 @@ func _on_dialogic_timeline_ended(player_ref: Node) -> void:
 		player_ref.set_movement_enabled(true)
 	print("【follow_choice】 timeline ended → player movement restored")
 	
+		# ★ 新增：若本轮选择为“偷听”，对白结束时统一收束回大厅
+	if _last_choice == "eavesdrop" and not _back_sent:
+		_back_sent = true
+		TaskBus.emit_event(&"BACK_TO_HALL")
+		print("【follow_choice】→ BACK_TO_HALL（eavesdrop 收束）")
+	
 	#Dialogic 2的变量监听
-	var v := ""
+	var v :String= ""
 
 	if typeof(Dialogic) != TYPE_NIL and Dialogic.VAR:
 		if Dialogic.VAR.has_method("get_variable"):             # Dialogic 2 常见
@@ -126,6 +135,7 @@ func _on_dialogic_signal(arg) -> void:
 	# 关键：统一在这里读变量 → 发任务事件
 	if choice == "observe" and not _sent_observe:
 		_sent_observe = true
+		_last_choice = "observe"
 		emit_signal("choice_selected", "observe")
 		TaskBus.emit_event(&"OBSERVE", {"choice":"observe"})
 
@@ -138,6 +148,7 @@ func _on_dialogic_signal(arg) -> void:
 
 	elif choice == "eavesdrop" and not _sent_eavesdrop:
 		_sent_eavesdrop = true
+		_last_choice = "eavesdrop"
 		emit_signal("choice_selected", "eavesdrop")
 		TaskBus.emit_event(&"EAVESDROP", {"choice":"eavesdrop"})
 

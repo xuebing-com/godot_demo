@@ -30,6 +30,7 @@ TaskBus="*res://script/Tasks/TaskBus.gd"
 TaskSystem="*res://script/Tasks/TaskSystem.gd"
 ItemManager="*res://script/ItemManager.gd"
 DialogicGuard="*res://script/DialogicGuard.gd"
+DialogicTaskBridge="*res://script/Autoload/DialogicTaskBridge.gd"
 
 [dialogic]
 

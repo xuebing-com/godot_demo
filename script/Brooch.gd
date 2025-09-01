@@ -33,5 +33,7 @@ func _pickup() -> void:
 	queue_free()
 	if typeof(Dialogic) != TYPE_NIL and pickup_timeline != "":
 		DialogicGuard.start_once(pickup_timeline)
-		
-	TaskBus.emit_event(&"BROOCH")
+	
+	TaskBus.emit_event(&"BROOCH")       # ✅ 可选：勾选用
+	TaskBus.emit_event(&"BACK_TO_HALL") # ✅ 观察线收束	
+

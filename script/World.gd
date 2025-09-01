@@ -162,7 +162,6 @@ func _on_dialogic_signal(arg: Variant) -> void:
 func _on_timeline_ended(_maybe_name: Variant = null) -> void:
 	# 作为兜底：当且仅当结束的是 return1.dtl，也启动导航
 	if return_flow_started:
-		TaskBus.emit_event(&"FIND_SOUND") #任务系统更新：寻找声音来源
 		#启用玩家移动
 		_unlock_player("return_flow:timeline_ended")
 		#启用导航：箭头+终点信标
@@ -231,6 +230,8 @@ func _on_beacon_reached() -> void:
 	_teardown_nav()
 	# 再启动大厅演出：相机 → 对话（return2.dtl）
 	_start_return_show()
+	
+	TaskBus.emit_event(&"CHOICE")  # ✅ 进入选择页
 	
 # 收拢你原先在 _on_beacon_reached() 里的导航清理代码
 func _teardown_nav() -> void:
