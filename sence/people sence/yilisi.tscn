@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://daihd1wm3vdyd"]
 
 [ext_resource type="Texture2D" uid="uid://c4edhwm4qmciu" path="res://resource/people sprites/yilisi1.png" id="1_51roq"]
-[ext_resource type="Script" path="res://script/yilisi.gd" id="2_0q2a5"]
+[ext_resource type="Script" path="res://script/people_script/yilisi.gd" id="2_0q2a5"]
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_bdrr2"]
 [ext_resource type="Script" path="res://script/npc.gd" id="2_y783y"]
 

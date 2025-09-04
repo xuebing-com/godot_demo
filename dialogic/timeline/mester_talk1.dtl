@@ -1,0 +1,4 @@
+大学士: 坦斯大人找你有事，跟我来
+- 父亲有说什么吗
+	大学士: 是件严肃的事
+[signal arg_type="dict" arg="{"mester":"talk1_done"}"]

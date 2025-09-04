@@ -7,7 +7,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bya00"]
 size = Vector2(32, 8)
 
-[node name="DoorPortal" type="Node2D"]
+[node name="DoorPortal" type="Node2D" groups=["cutscene_doors"]]
 rotation = 1.5708
 script = ExtResource("1_mbxhn")
 

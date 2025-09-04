@@ -13,6 +13,11 @@ signal kaliao_left_hall
 var brooch_spawned: bool = false   # 是否已经生成过胸针（防止重复生成）
 var has_brooch: bool = false       # 玩家是否已经拾到胸针
 
+var mester_phase: String = ""      # "", "to_study"
+var mester_arrived: bool = false   # 大学士是否已到书房门口
+
+signal bedroom_letter_flow_finished   # 卧室内“乌鸦+看信整段流程”完全结束
+
 var kaliao_state = {
 	"has_ordered_wine": false,# 检测玩家是否被要求去拿过酒
 	"has_talked": false ,# 卡里奥是否已经说过kario_order这段对话

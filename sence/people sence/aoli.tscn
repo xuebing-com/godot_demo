@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://bsdxfbk1tqrcy"]
 
 [ext_resource type="Texture2D" uid="uid://dsoovonca66ob" path="res://resource/people sprites/aoli.png" id="1_tft5j"]
-[ext_resource type="Script" path="res://script/aoli.gd" id="2_n47jv"]
+[ext_resource type="Script" path="res://script/people_script/aoli.gd" id="2_n47jv"]
 
 [node name="aoli" type="Sprite2D"]
 texture = ExtResource("1_tft5j")

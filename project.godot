@@ -49,11 +49,14 @@ directories/dch_directory={
 "艾伯特": "res://dialogic/character/aibote.dch"
 }
 directories/dtl_directory={
+"crow_letter": "res://dialogic/timeline/crow_letter.dtl",
 "follow_choice": "res://dialogic/timeline/follow_choice.dtl",
 "follow_choice2": "res://dialogic/timeline/follow_choice2.dtl",
 "kario_first_line_with_choices": "res://dialogic/timeline/kario_first_line_with_choices.dtl",
 "kario_order": "res://dialogic/timeline/kario_order.dtl",
 "kario_take_letter": "res://dialogic/timeline/kario_take_letter.dtl",
+"mester_talk1": "res://dialogic/timeline/mester_talk1.dtl",
+"mester_talk2": "res://dialogic/timeline/mester_talk2.dtl",
 "return1": "res://dialogic/timeline/return1.dtl",
 "return2": "res://dialogic/timeline/return2.dtl",
 "伊莉丝大厅": "res://dialogic/timeline/timeline.dtl",

@@ -1,0 +1,56 @@
+[gd_scene load_steps=8 format=3 uid="uid://b3kxu1arp60s4"]
+
+[ext_resource type="Texture2D" uid="uid://dlrs5auaro0un" path="res://resource/乌鸦14 15.png" id="1_5oadv"]
+[ext_resource type="Script" path="res://script/event/CrowPostman.gd" id="1_os00b"]
+[ext_resource type="PackedScene" uid="uid://llafymoj4ujr" path="res://sence/crow_letter.tscn" id="2_03idm"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2sivr"]
+atlas = ExtResource("1_5oadv")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e7431"]
+atlas = ExtResource("1_5oadv")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_08x1u"]
+atlas = ExtResource("1_5oadv")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_41762"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2sivr")
+}],
+"loop": true,
+"name": &"flyloop",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e7431")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_08x1u")
+}],
+"loop": true,
+"name": &"takeoff",
+"speed": 5.0
+}]
+
+[node name="CrowPostman" type="Node2D"]
+script = ExtResource("1_os00b")
+letter_node_path = NodePath("cown_letter")
+sprite_node_path = NodePath("AnimatedSprite2D")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_41762")
+animation = &"idle"
+
+[node name="cown_letter" parent="." instance=ExtResource("2_03idm")]
+position = Vector2(1, 23)

@@ -102,8 +102,12 @@ func _on_choice_selected(option: String) -> void:
 	
 	# 占位：后续分支接口
 	if option == "follow":
+		# ✅ 告诉任务系统：跟随线
+		TaskBus.emit_event(&"CHOICE_SELECTED", {"choice":"follow"})
 		print("👉 后续执行：跟踪卡里奥的剧情入口")
 	elif option == "return":
+		# ✅ 告诉任务系统：回座位线（把阶段切到 ST_SEAT）
+		TaskBus.emit_event(&"CHOICE_SELECTED", {"choice":"seat"})
 		print("👉 后续执行：回到座位的剧情入口")
 		_start_return_flow()
 		
@@ -120,6 +124,8 @@ func _start_return_flow() -> void:
 	_lock_player("return_flow:before_dialogic_start")
 	# 播放 return1 对话时间线（用资源路径最稳）
 	Dialogic.start("res://dialogic/timeline/return1.dtl")
+	
+	TaskBus.emit_event(&"FIND_SOUND") # 任务系统更新：寻找声音来源
 	
 # —— 统一锁/解锁玩家移动（带日志，便于调试）——
 func _lock_player(tag: String = "world") -> void:

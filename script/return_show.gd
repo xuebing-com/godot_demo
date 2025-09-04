@@ -219,7 +219,7 @@ func _run_cutscene() -> void:
 	var D := _get_dialogic()
 	if D:
 		# ✅ 在开始时间线之前更新任务提示：寻找声音来源
-		TaskBus.emit_event(&"FIND_SOUND")
+		#TaskBus.emit_event(&"FIND_SOUND")
 			
 		_set_dialogic_var(VAR_RETURN_CHOICE, "")   # 清空旧值（仅记录，不读取）
 		D.start(dialogic_timeline)                  # 用时间线字符串

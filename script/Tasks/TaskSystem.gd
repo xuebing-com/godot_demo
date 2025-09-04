@@ -64,7 +64,7 @@ var STAGES := {
 		"transitions": { str(EVT_LETTER_FOUND): &"BRANCH" }  # 进入分支判定
 	},
 	ST_FOLLOW: {
-		"text": "选择：跟上卡里奥，去地下室",
+		"text": "选择：跟随他",
 		"transitions": {}  # 先不做后续条件，MVP到此即可
 	},
 	ST_SEAT: {
@@ -84,7 +84,7 @@ var STAGES := {
 		"transitions": {}
 	},
 	ST_BROOCH: {
-		"text": "找到掉落的胸针",
+		"text": "找到掉落的物品",
 		"transitions": {}
 	},
 	ST_FIND_SOUND: {

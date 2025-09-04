@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ba0onn234l4w1"
-path="res://.godot/imported/kaliao sprite frames.png-4aea0f3961a5b2dda9f67230db01135d.ctex"
+path="res://.godot/imported/kaliao sprite frames.png-4f179bcd230095635a18fe62346432e1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resource/kaliao sprite frames.png"
-dest_files=["res://.godot/imported/kaliao sprite frames.png-4aea0f3961a5b2dda9f67230db01135d.ctex"]
+source_file="res://resource/people sprite frames/kaliao sprite frames.png"
+dest_files=["res://.godot/imported/kaliao sprite frames.png-4f179bcd230095635a18fe62346432e1.ctex"]
 
 [params]
 

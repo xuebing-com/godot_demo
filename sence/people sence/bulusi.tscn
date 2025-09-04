@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cwi36cn4run54" path="res://resource/people sprites/bulusi.png" id="1_6j1co"]
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_aasur"]
-[ext_resource type="Script" path="res://script/bulusi.gd" id="2_hevhr"]
+[ext_resource type="Script" path="res://script/people_script/bulusi.gd" id="2_hevhr"]
 
 [node name="bulusi" type="Sprite2D"]
 texture = ExtResource("1_6j1co")

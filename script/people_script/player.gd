@@ -109,7 +109,10 @@ func set_movement_enabled(enabled: bool, snap_to_idle: bool = false) -> void:
 # ★ 新增：过场前冻结一个小延迟（推荐在信标→演出前用）
 func freeze_for_cutscene(delay_s: float = 0.5) -> void:
 	set_movement_enabled(false, true)  # 立刻停住并对齐 Idle
-	await get_tree().process_frame     # 吃掉本帧输入
+	if get_tree() == null:
+		await Engine.get_main_loop().process_frame  # 兜底
+	else:
+		await get_tree().process_frame
 	if delay_s > 0.0:
 		await get_tree().create_timer(delay_s).timeout
 
