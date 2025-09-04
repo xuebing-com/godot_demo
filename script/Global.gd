@@ -16,6 +16,9 @@ var has_brooch: bool = false       # 玩家是否已经拾到胸针
 var mester_phase: String = ""      # "", "to_study"
 var mester_arrived: bool = false   # 大学士是否已到书房门口
 
+var main_choice: String = ""     # 用来记录玩家在父亲书房的最终选择
+var story_phase: String = ""     # 当前剧情阶段
+
 signal bedroom_letter_flow_finished   # 卧室内“乌鸦+看信整段流程”完全结束
 
 var kaliao_state = {

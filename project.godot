@@ -50,6 +50,8 @@ directories/dch_directory={
 }
 directories/dtl_directory={
 "crow_letter": "res://dialogic/timeline/crow_letter.dtl",
+"father_talk1": "res://dialogic/timeline/father_talk1.dtl",
+"father_talk2": "res://dialogic/timeline/father_talk2.dtl",
 "follow_choice": "res://dialogic/timeline/follow_choice.dtl",
 "follow_choice2": "res://dialogic/timeline/follow_choice2.dtl",
 "kario_first_line_with_choices": "res://dialogic/timeline/kario_first_line_with_choices.dtl",

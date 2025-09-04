@@ -1,0 +1,4 @@
+父亲: 我有事嘱咐你
+父亲: 明天一早，你就去灰寒边界，那里需要你
+我: ...
+[signal arg_type="dict" arg="{"scene":"father_talk_done"}"]

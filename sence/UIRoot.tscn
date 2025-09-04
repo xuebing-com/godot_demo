@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://bhgfbr3pqysdb"]
+[gd_scene load_steps=3 format=3 uid="uid://bhgfbr3pqysdb"]
 
 [ext_resource type="Script" path="res://script/UI_script/Control.gd" id="1_pkeh2"]
+[ext_resource type="Script" path="res://script/UI_script/Control2.gd" id="2_o3hla"]
 
 [node name="UIRoot" type="CanvasLayer"]
 layer = 100
@@ -42,3 +43,38 @@ offset_right = 537.0
 offset_bottom = 589.0
 scale = Vector2(2, 2)
 text = "回座位"
+
+[node name="choice_on_fatherstudy" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("2_o3hla")
+
+[node name="Label" type="Label" parent="choice_on_fatherstudy"]
+layout_mode = 0
+offset_left = 413.0
+offset_top = 400.0
+offset_right = 509.0
+offset_bottom = 423.0
+scale = Vector2(3, 3)
+text = "你要做什么？"
+
+[node name="wangdu" type="Button" parent="choice_on_fatherstudy"]
+layout_mode = 0
+offset_left = 481.0
+offset_top = 479.0
+offset_right = 633.0
+offset_bottom = 510.0
+scale = Vector2(2, 2)
+text = "明天一早去灰寒边界"
+
+[node name="huihan" type="Button" parent="choice_on_fatherstudy"]
+layout_mode = 0
+offset_left = 481.0
+offset_top = 558.0
+offset_right = 601.0
+offset_bottom = 589.0
+scale = Vector2(2, 2)
+text = "深夜溜去王都城"
