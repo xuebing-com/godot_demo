@@ -191,6 +191,7 @@ animations = [{
 size = Vector2(20, 12.4787)
 
 [node name="kaliao" type="CharacterBody2D"]
+y_sort_enabled = true
 script = ExtResource("2_xxqug")
 
 [node name="shadow" parent="." instance=ExtResource("2_gghmp")]

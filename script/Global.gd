@@ -21,6 +21,13 @@ var story_phase: String = ""     # 当前剧情阶段
 
 signal bedroom_letter_flow_finished   # 卧室内“乌鸦+看信整段流程”完全结束
 
+signal intro_meet_done        # 内庭中，三人汇合对话段完成
+var story_flags := {
+	"intro_meet_done": false, # 本段是否已经完成（存档/换场也能保持顺序）旗标纪录
+}
+# （可选）全局过场锁，防并发
+var cutscene_busy: bool = false
+
 var kaliao_state = {
 	"has_ordered_wine": false,# 检测玩家是否被要求去拿过酒
 	"has_talked": false ,# 卡里奥是否已经说过kario_order这段对话

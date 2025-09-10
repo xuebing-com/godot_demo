@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwi36cn4run54"
-path="res://.godot/imported/bulusi.png-f347db29c664cc97f05d7996396a8127.ctex"
+uid="uid://uc14avu4lymp"
+path="res://.godot/imported/bulusi1.png-2cfba516d20822657de72810290e91b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://resource/people sprites/bulusi.png"
-dest_files=["res://.godot/imported/bulusi.png-f347db29c664cc97f05d7996396a8127.ctex"]
+source_file="res://resource/people sprites/bulusi1.png"
+dest_files=["res://.godot/imported/bulusi1.png-2cfba516d20822657de72810290e91b6.ctex"]
 
 [params]
 

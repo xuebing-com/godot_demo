@@ -110,9 +110,12 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 		transition.fade_in()
 		await transition.animation_finished
 
-	# 恢复输入
+	# 恢复输入 —— 只有当没有过场在进行时才恢复
+	var can_enable := (not Engine.has_singleton("StoryManager")) or (not StoryManager.busy)
 	if player.has_method("set_controllable"):
-		player.set_controllable(true)
+		player.set_controllable(can_enable)
+	if player.has_method("set_movement_enabled"):
+		player.set_movement_enabled(can_enable)
 
 	is_loading = false
 	print("=== 场景加载完成 ===")
@@ -125,6 +128,12 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 	elif path =="res://sence/basement.tscn":
 		_spawn_kaliao(Vector2(0,15))
 		
+	await get_tree().process_frame              # ← 给一帧，避免竞态
+
+	# ✅ 在演员和玩家都进入树之后，正式通知剧情管理器
+	print("【SceneManager】calling SM.on_scene_loaded:", path)
+	StoryManager.on_scene_loaded(path)
+	
 #卡里奥实例化的方法
 func _spawn_kaliao(pos: Vector2) -> void:
 	# 1) 先把场景里所有“在场卡里奥”都清掉（无论来源）

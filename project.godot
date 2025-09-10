@@ -31,6 +31,8 @@ TaskSystem="*res://script/Tasks/TaskSystem.gd"
 ItemManager="*res://script/ItemManager.gd"
 DialogicGuard="*res://script/DialogicGuard.gd"
 DialogicTaskBridge="*res://script/Autoload/DialogicTaskBridge.gd"
+StoryManager="*res://script/Autoload/StoryManager.gd"
+Cutscene="*res://script/Autoload/Cutscene.gd"
 
 [dialogic]
 

@@ -3,6 +3,7 @@ class_name NPCState
 
 enum KaliaoState {
 	IDLE,
+	WALK_ROUTE,
 	WALK_TO_PLAYER,
 	TRIGGER_DIALOG,
 	WAITING_DIALOG_FINISH,

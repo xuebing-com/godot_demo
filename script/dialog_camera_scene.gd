@@ -9,6 +9,8 @@ extends Camera2D
 func _ready():
 	enabled = false
 	zoom = cam_zoom
+	add_to_group("global_cam")       # ⬅️ 一定要有这行（关键）
+	print("【dialog_camera_scene】 ready, in group=global_cam, zoom=", zoom)
 	#limit_left = cam_limit_left
 	#limit_right = cam_limit_right
 	#limit_top = cam_limit_top
