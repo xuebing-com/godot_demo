@@ -71,8 +71,8 @@ directories/dtl_directory={
 "大厅多人对话": "res://dialogic/timeline/大厅多人对话.dtl",
 "宴会前奏": "res://dialogic/timeline/宴会前奏.dtl"
 }
-layout/style_list=["res://dialogic/样式/气泡.tres"]
-layout/default_style="res://dialogic/样式/气泡.tres"
+layout/style_list=["res://dialogic/样式/模仿.tres", "res://dialogic/样式/head_small.tres"]
+layout/default_style="res://dialogic/样式/模仿.tres"
 variables={
 "follow_choice": "",
 "return_choice": ""
