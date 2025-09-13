@@ -213,4 +213,4 @@ scale = Vector2(0.447488, 0.966642)
 shape = SubResource("CircleShape2D_5nln8")
 
 [node name="DialogAnchor" type="Marker2D" parent="."]
-position = Vector2(8.18949, -40.3962)
+position = Vector2(6.29961, -37.1676)

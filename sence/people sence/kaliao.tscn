@@ -217,4 +217,4 @@ shape = SubResource("RectangleShape2D_57j4j")
 position = Vector2(0.706139, -3.79415)
 
 [node name="DialogAnchor" type="Marker2D" parent="."]
-position = Vector2(6.7576, -27.0304)
+position = Vector2(5.42277, -24.6944)
