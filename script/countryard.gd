@@ -36,9 +36,6 @@ func start() -> void:
 	# 【改】把演出主体拆出来，不在里面碰相机/玩家
 	await _run_cutscene_body()
 
-	# 【新增】【接入 Cutscene】收尾：平移回玩家并归还控制
-	await Cutscene.end("three_dialogic")
-
 	# 【不变】剧情管理器：完成时汇报
 	StoryManager.complete("three_dialogic")
 
@@ -116,20 +113,22 @@ func _run_cutscene_body() -> void:
 		Global.story_flags["intro_B_done"] = true
 
 
+
 # ----------------- 工具 & 事件 -----------------
 
 # 【改】实例化布鲁斯和伊莉丝在内庭中，并加上组，便于 _await_node_in_group() 命中
 func _spawn_bruce_and_ilisi():
+	var layer = Global.get_actors_layer()
 	if not _bruce and bruce_scene:
 		_bruce = bruce_scene.instantiate()
 		_bruce.name = "Bruce"
-		_bruce.add_to_group("actor_bruce")   # 【改】加组
-		get_tree().current_scene.add_child(_bruce)
+		_bruce.add_to_group("actor_bruce")
+		layer.add_child(_bruce)  # ⬅ 放进 ActorsLayer
 	if not _ilisi and ilisi_scene:
 		_ilisi = ilisi_scene.instantiate()
 		_ilisi.name = "Ilisi"
-		_ilisi.add_to_group("actor_ilisi")   # 【改】加组
-		get_tree().current_scene.add_child(_ilisi)
+		_ilisi.add_to_group("actor_ilisi")
+		layer.add_child(_ilisi) # ⬅ 放进 ActorsLayer
 
 func _get_global_cam() -> Camera2D:
 	var arr := get_tree().get_nodes_in_group("global_cam")

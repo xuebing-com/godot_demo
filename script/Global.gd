@@ -36,3 +36,26 @@ var kaliao_state = {
 	"should_kaliao_move_to_player": false, # 是否应该自动靠近玩家
 	"kaliao_has_reached_player": false ,# 是否已经到达玩家身边
 }
+
+#字面意思，就是演出时演员们的ysort前后遮挡关系
+# 找到当前场景里的 ActorsLayer（优先按组找，兜底按名字找）
+func get_actors_layer() -> Node:
+	var cs := get_tree().current_scene
+	if cs == null:
+		return null
+	# 优先：组名
+	var arr := get_tree().get_nodes_in_group("actors_layer")
+	if arr.size() > 0:
+		return arr[0]
+	# 兜底：节点名
+	return cs.get_node_or_null("ActorsLayer")
+
+#（可选）一个便捷方法：把节点挂到 ActorsLayer；找不到就挂到 current_scene
+func add_to_actors_layer(n: Node) -> void:
+	var layer := get_actors_layer()
+	if layer:
+		layer.add_child(n)
+	else:
+		var cs := get_tree().current_scene
+		if cs:
+			cs.add_child(n)

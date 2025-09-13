@@ -24,11 +24,6 @@ script = ExtResource("1_otffp")
 scene = ExtResource("3_d0l1k")
 overrides = {}
 
-[sub_resource type="Resource" id="Resource_28dvn"]
-script = ExtResource("1_otffp")
-scene = ExtResource("4_67cgp")
-overrides = {}
-
 [sub_resource type="Resource" id="Resource_hky48"]
 script = ExtResource("1_otffp")
 scene = ExtResource("5_jglnl")
@@ -49,20 +44,25 @@ script = ExtResource("1_otffp")
 scene = ExtResource("8_uvh0n")
 overrides = {}
 
+[sub_resource type="Resource" id="Resource_dc46p"]
+script = ExtResource("1_otffp")
+scene = ExtResource("4_67cgp")
+overrides = {}
+
 [resource]
 script = ExtResource("9_pmcod")
 name = "head_small"
-layer_list = Array[String](["10", "11", "12", "13", "14", "15", "16"])
+layer_list = Array[String](["10", "11", "13", "14", "15", "16", "17"])
 layer_info = {
 "": SubResource("Resource_tp3c1"),
 "10": SubResource("Resource_njl3y"),
 "11": SubResource("Resource_wr22k"),
-"12": SubResource("Resource_28dvn"),
 "13": SubResource("Resource_hky48"),
 "14": SubResource("Resource_msgfo"),
 "15": SubResource("Resource_typv8"),
-"16": SubResource("Resource_p6b8i")
+"16": SubResource("Resource_p6b8i"),
+"17": SubResource("Resource_dc46p")
 }
 base_overrides = {}
 layers = Array[ExtResource("1_otffp")]([])
-metadata/_latest_layer = "12"
+metadata/_latest_layer = ""

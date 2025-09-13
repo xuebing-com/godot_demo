@@ -194,20 +194,21 @@ animations = [{
 radius = 10.6301
 
 [node name="yilisi" type="CharacterBody2D"]
-z_index = 10
 y_sort_enabled = true
 script = ExtResource("2_0q2a5")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -14)
 sprite_frames = SubResource("SpriteFrames_u3tpt")
 animation = &"walk_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 2)
+position = Vector2(0, -12)
 scale = Vector2(0.546408, 0.546408)
 shape = SubResource("CapsuleShape2D_tu6mt")
 
 [node name="Area2D" type="Area2D" parent="."]
+position = Vector2(0, -14)
 collision_layer = 0
 script = ExtResource("2_y783y")
 
@@ -225,7 +226,7 @@ scale = Vector2(0.435349, 0.491184)
 text = "按E键对话"
 
 [node name="shadow" parent="." instance=ExtResource("2_bdrr2")]
-position = Vector2(0.393726, 20.4094)
+position = Vector2(0.393726, 6.4094)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0, 17)
+position = Vector2(0, 3)

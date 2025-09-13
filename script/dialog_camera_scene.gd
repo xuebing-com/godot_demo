@@ -1,6 +1,6 @@
 extends Camera2D
 
-@export var cam_zoom := Vector2(4, 4)
+@export var cam_zoom := Vector2(0.8, 0.8)
 #@export var cam_limit_left := -72
 #@export var cam_limit_right := 360
 #@export var cam_limit_top := -456

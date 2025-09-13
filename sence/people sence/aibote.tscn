@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://script/people_script/aibote.gd" id="2_xo4ih"]
 
 [node name="aibote" type="Sprite2D"]
+y_sort_enabled = true
 texture = ExtResource("1_42vgs")
 script = ExtResource("2_xo4ih")
 

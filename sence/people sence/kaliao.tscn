@@ -192,22 +192,29 @@ size = Vector2(20, 12.4787)
 
 [node name="kaliao" type="CharacterBody2D"]
 y_sort_enabled = true
+position = Vector2(0, -4)
 script = ExtResource("2_xxqug")
 
 [node name="shadow" parent="." instance=ExtResource("2_gghmp")]
-position = Vector2(-0.484959, 21.8127)
+position = Vector2(0.22118, 18.0185)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(-0.161064, 20.6226)
+position = Vector2(0.545075, 16.8284)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0.706139, -3.79415)
 sprite_frames = SubResource("SpriteFrames_icopg")
 animation = &"walk_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(-0.538742, 5.55145)
+y_sort_enabled = true
+position = Vector2(0.167397, 1.7573)
 rotation = -3.14159
 scale = Vector2(0.425317, -0.841036)
 shape = SubResource("RectangleShape2D_57j4j")
 
 [node name="Marker_order_walk" type="Marker2D" parent="."]
+position = Vector2(0.706139, -3.79415)
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(6.7576, -27.0304)

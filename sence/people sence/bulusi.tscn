@@ -191,22 +191,26 @@ animations = [{
 radius = 10.2137
 
 [node name="bulusi" type="CharacterBody2D"]
-z_index = 10
 y_sort_enabled = true
-position = Vector2(-0.70871, -2.04737)
+position = Vector2(0, -3)
 script = ExtResource("2_hevhr")
 
 [node name="shadow" parent="." instance=ExtResource("2_aasur")]
-position = Vector2(0.311729, 23.0298)
+position = Vector2(0.193748, 6.62999)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0.078743, 21.5344)
+position = Vector2(-0.039238, 5.13459)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-0.117981, -16.3998)
 sprite_frames = SubResource("SpriteFrames_gebhe")
-animation = &"walk_left"
+animation = &"idle_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0.793701, 5.95275)
+position = Vector2(0.67572, -10.4471)
 scale = Vector2(0.447488, 0.966642)
 shape = SubResource("CircleShape2D_5nln8")
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(8.18949, -40.3962)

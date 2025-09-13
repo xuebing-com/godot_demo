@@ -134,9 +134,9 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 	print("【SceneManager】calling SM.on_scene_loaded:", path)
 	StoryManager.on_scene_loaded(path)
 	
-#卡里奥实例化的方法
+# 卡里奥实例化的方法（改：统一挂到 ActorsLayer）
 func _spawn_kaliao(pos: Vector2) -> void:
-	# 1) 先把场景里所有“在场卡里奥”都清掉（无论来源）
+	# 1) 清理所有“在场卡里奥”
 	var all := get_tree().get_nodes_in_group("kaliao_in_scene")
 	for n in all:
 		if is_instance_valid(n):
@@ -144,12 +144,25 @@ func _spawn_kaliao(pos: Vector2) -> void:
 	# 等一帧，确保 queue_free 生效
 	await get_tree().process_frame
 
-	# 2) 再实例化唯一的一只（由 SceneManager 管）
-	kaliao = kaliao_scene.instantiate()
-	kaliao.name = "Kaliao@SM"  # 可视化区分，方便你在场景树里确认只有这一只
-	kaliao.global_position = pos
-	current_scene.add_child(kaliao)
-	Global.kaliao = kaliao
+	# 2) 实例化唯一的一只（由 SceneManager 管）
+	var inst := kaliao_scene.instantiate()
+	inst.name = "Kaliao@SM"
+	inst.global_position = pos
+	inst.add_to_group("kaliao")           # 让导演/剧情能按组找到他
+	inst.add_to_group("kaliao_in_scene")  # 维持你原先的“在场卡里奥”组
+
+	# 3) 统一挂到 ActorsLayer（如果没找到就挂到 current_scene 兜底）
+	var layer := Global.get_actors_layer()
+	if layer:
+		layer.add_child(inst)
+		print("【SceneManager】Kaliao 挂到 ActorsLayer：", layer.name)
+	else:
+		current_scene.add_child(inst)
+		push_warning("【SceneManager】未找到 ActorsLayer，已挂到 current_scene（z 排序可能不稳定）")
+
+	# 4) 注册到 Global
+	Global.kaliao = inst
+
 	print("【SceneManager】✅ 实例化并设置 Global.kaliao 成功；在场数量=",
 		get_tree().get_nodes_in_group("kaliao_in_scene").size())
 	

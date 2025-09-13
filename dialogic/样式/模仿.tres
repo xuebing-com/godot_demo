@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="DialogicStyle" load_steps=8 format=3 uid="uid://pm7ooanscoph"]
+
+[ext_resource type="Script" path="res://addons/dialogic/Resources/dialogic_style_layer.gd" id="1_gjrvo"]
+[ext_resource type="PackedScene" uid="uid://cn674foxwedqu" path="res://addons/dialogic/Modules/DefaultLayoutParts/Layer_Input/full_advance_input_layer.tscn" id="2_manu0"]
+[ext_resource type="PackedScene" uid="uid://d2it0xiap3gnt" path="res://addons/dialogic/Modules/DefaultLayoutParts/Layer_Textbubble/text_bubble_layer.tscn" id="3_i4s1k"]
+[ext_resource type="Script" path="res://addons/dialogic/Resources/dialogic_style.gd" id="4_jlgov"]
+
+[sub_resource type="Resource" id="Resource_6v1xu"]
+script = ExtResource("1_gjrvo")
+overrides = {}
+
+[sub_resource type="Resource" id="Resource_mo2bk"]
+script = ExtResource("1_gjrvo")
+scene = ExtResource("2_manu0")
+overrides = {
+"disabled": "true"
+}
+
+[sub_resource type="Resource" id="Resource_o2wkk"]
+script = ExtResource("1_gjrvo")
+scene = ExtResource("3_i4s1k")
+overrides = {}
+
+[resource]
+script = ExtResource("4_jlgov")
+name = "模仿"
+layer_list = Array[String](["10", "11"])
+layer_info = {
+"": SubResource("Resource_6v1xu"),
+"10": SubResource("Resource_mo2bk"),
+"11": SubResource("Resource_o2wkk")
+}
+base_overrides = {}
+layers = Array[ExtResource("1_gjrvo")]([])
+metadata/_latest_layer = ""

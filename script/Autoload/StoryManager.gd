@@ -12,28 +12,57 @@ func _ready():
 	print("【StoryManager】ready")
 	# 注册两段剧情
 	register_segments([
-		{
-			"id": "three_dialogic",
-			"triggers": [{"type":"scene_loaded", "scene":"res://sence/countryard.tscn"}],
-			"prereq":   [{"flag_not":"three_dialogic_done"}],
-			"start":    {"type":"director_by_group", "group":"CourtyardMeetDirector", "method":"start"},
-			"on_complete": {
-				"set_flags": ["three_dialogic_done"],
-				"emit_signals": ["three_dialogic_done"]
-			},
-			"once": true
+	# ① 三人对话
+	{
+		"id": "three_dialogic",
+		"triggers": [{"type":"scene_loaded", "scene":"res://sence/countryard.tscn"}],
+		"prereq":   [{"flag_not":"three_dialogic_done"}],
+		"start":    {"type":"director_by_group", "group":"CourtyardMeetDirector", "method":"start"},
+		"on_complete": {
+			"set_flags": ["three_dialogic_done"],
+			"emit_signals": ["three_dialogic_done"]
 		},
-		{
-			"id": "kaliao_order_wine",
-			"triggers": [{"type":"signal", "name":"three_dialogic_done"}],
-			"prereq":   [{"flag":"three_dialogic_done"}, {"flag_not":"kaliao_order_wine_done"}],
-			"start":    {"type":"call_global", "target":"kaliao", "method":"try_start_order_wine"},
-			"on_complete": {
-				"set_flags": ["kaliao_order_wine_done"]
-			},
-			"once": true
-		}
-	])
+		"once": true
+	},
+
+	# ② 艾伯特 & 士兵（静止几秒）
+	{
+		"id": "courtyard_cameo_albert",
+		"triggers": [{"type":"signal", "name":"three_dialogic_done"}],
+		"prereq":   [{"flag":"three_dialogic_done"}, {"flag_not":"courtyard_cameo_albert_done"}],
+		"start":    {"type":"director_by_group", "group":"CameoAlbertDirector", "method":"start"},
+		"on_complete": {
+			"set_flags": ["courtyard_cameo_albert_done"],
+			"emit_signals": ["courtyard_cameo_albert_done"]
+		},
+		"once": true
+	},
+
+	# ③ 奥莉 & 修女（按路点走）
+	{
+		"id": "courtyard_cameo_oli",
+		"triggers": [{"type":"signal", "name":"courtyard_cameo_albert_done"}],
+		"prereq":   [{"flag":"courtyard_cameo_albert_done"}, {"flag_not":"courtyard_cameo_oli_done"}],
+		"start":    {"type":"director_by_group", "group":"CameoOliDirector", "method":"start"},
+		"on_complete": {
+			"set_flags": ["courtyard_cameo_oli_done"],
+			"emit_signals": ["courtyard_cameo_oli_done"]
+		},
+		"once": true
+	},
+
+	# ④ 卡里奥命令取酒（**只**等待 ③ 完成）
+	{
+		"id": "kaliao_order_wine",
+		"triggers": [{"type":"signal", "name":"courtyard_cameo_oli_done"}],
+		"prereq":   [{"flag":"courtyard_cameo_oli_done"}, {"flag_not":"kaliao_order_wine_done"}],
+		"start":    {"type":"call_global", "target":"kaliao", "method":"try_start_order_wine"},
+		"on_complete": {
+			"set_flags": ["kaliao_order_wine_done"]
+		},
+		"once": true
+	}
+])
 
 # 注册剧情段
 func register_segments(list: Array) -> void:
@@ -84,20 +113,39 @@ func _start_segment(seg: Dictionary) -> void:
 				push_error("[SM] 没找到导演组："+start["group"])
 				busy = false
 		"call_global":
-			var target = start["target"]
-			if Global.has_node(target):
-				Global[target].call(start["method"])
+			var prop: StringName = start["target"]
+			var tgt: Object = Global.get(prop)   # 显式类型
+
+			if tgt != null:
+				var method := String(start["method"])
+				if tgt.has_method(method):
+					print("【StoryManager】call_global ->", prop, ".", method)
+					tgt.call(method)
+				else:
+					push_error("[SM] Global.%s 没有方法 %s" % [String(prop), method])
+					busy = false
 			else:
-				push_error("[SM] Global 里没有目标："+str(target))
+				push_error("[SM] Global.%s 为 null 或不存在" % String(prop))
 				busy = false
 
 func complete(id: String) -> void:
 	var seg = segments.get(id, null)
 	if not seg: return
+
 	completed[id] = true
+
+	# 先落标记
 	for f in seg.get("on_complete", {}).get("set_flags", []):
 		flags[f] = true
-	for s in seg.get("on_complete", {}).get("emit_signals", []):
-		on_signal(s)
+
+	# ✅ 先解锁
 	busy = false
+
+	# 再异步触发后续段（避免被 busy 拦截 & 避免同帧递归）
+	for s in seg.get("on_complete", {}).get("emit_signals", []):
+		print("【StoryManager】complete:", id, " emit ->", s)
+		call_deferred("on_signal", s)
+		# 也可以：await get_tree().process_frame; on_signal(s)
+
 	emit_signal("segment_completed", id)
+

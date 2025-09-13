@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://dvplomq3t23rh"]
+
+[ext_resource type="Texture2D" uid="uid://bua7e25e7ovee" path="res://resource/people sprites/士兵.png" id="1_5ad2n"]
+[ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_y0uea"]
+
+[node name="soldier" type="Sprite2D"]
+y_sort_enabled = true
+texture = ExtResource("1_5ad2n")
+
+[node name="shadow" parent="." instance=ExtResource("2_y0uea")]
+position = Vector2(0, 23)
