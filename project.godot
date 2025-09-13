@@ -32,7 +32,6 @@ DialogicGuard="*res://script/DialogicGuard.gd"
 DialogicTaskBridge="*res://script/Autoload/DialogicTaskBridge.gd"
 StoryManager="*res://script/Autoload/StoryManager.gd"
 Cutscene="*res://script/Autoload/Cutscene.gd"
-Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"
 
 [dialogic]
 
@@ -103,10 +102,6 @@ glossary/default_case_sensitive=true
 
 window/stretch/mode="viewport"
 window/stretch/aspect="keep_width"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/dialogic/plugin.cfg")
 
 [input]
 

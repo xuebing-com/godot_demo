@@ -17,7 +17,9 @@ overrides = {}
 [sub_resource type="Resource" id="Resource_vdirp"]
 script = ExtResource("1_ra20t")
 scene = ExtResource("3_rk66g")
-overrides = {}
+overrides = {
+"disabled": "true"
+}
 
 [resource]
 script = ExtResource("2_0h1ce")
@@ -30,4 +32,4 @@ layer_info = {
 }
 base_overrides = {}
 layers = Array[ExtResource("1_ra20t")]([])
-metadata/_latest_layer = "11"
+metadata/_latest_layer = "10"
