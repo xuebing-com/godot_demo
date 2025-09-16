@@ -1,8 +1,9 @@
-[gd_scene load_steps=26 format=3 uid="uid://o2seofax7nla"]
+[gd_scene load_steps=27 format=3 uid="uid://o2seofax7nla"]
 
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_gghmp"]
 [ext_resource type="Script" path="res://script/people_script/kaliao.gd" id="2_xxqug"]
 [ext_resource type="Texture2D" uid="uid://ba0onn234l4w1" path="res://resource/people sprite frames/kaliao sprite frames.png" id="3_8vip6"]
+[ext_resource type="Script" path="res://script/Dialogic/kaliao_DialogAnchor.gd" id="4_4sano"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_guqlt"]
 atlas = ExtResource("3_8vip6")
@@ -218,3 +219,5 @@ position = Vector2(0.706139, -3.79415)
 
 [node name="DialogAnchor" type="Marker2D" parent="."]
 position = Vector2(5.42277, -24.6944)
+script = ExtResource("4_4sano")
+dch_path = "res://dialogic/character/kaliao.dch"

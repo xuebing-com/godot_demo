@@ -28,11 +28,11 @@ UiRoot="*res://sence/UIRoot.tscn"
 TaskBus="*res://script/Tasks/TaskBus.gd"
 TaskSystem="*res://script/Tasks/TaskSystem.gd"
 ItemManager="*res://script/ItemManager.gd"
-DialogicGuard="*res://script/DialogicGuard.gd"
+DialogicGuard="*res://script/Autoload/DialogicGuard.gd"
 DialogicTaskBridge="*res://script/Autoload/DialogicTaskBridge.gd"
 StoryManager="*res://script/Autoload/StoryManager.gd"
 Cutscene="*res://script/Autoload/Cutscene.gd"
-Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"
+BalloonBinder="*res://script/Autoload/BalloonBinder.gd"
 
 [dialogic]
 
@@ -71,8 +71,8 @@ directories/dtl_directory={
 "大厅多人对话": "res://dialogic/timeline/大厅多人对话.dtl",
 "宴会前奏": "res://dialogic/timeline/宴会前奏.dtl"
 }
-layout/style_list=["res://dialogic/样式/气泡.tres"]
-layout/default_style="res://dialogic/样式/气泡.tres"
+layout/style_list=[]
+layout/default_style=""
 variables={
 "follow_choice": "",
 "return_choice": ""
@@ -98,10 +98,7 @@ save/autosave_delay=60.0
 save/encryption_on_exports_only=true
 text/autopauses={}
 glossary/default_case_sensitive=true
-layout/style_directory={
-"": "res://dialogic/样式/气泡.tres",
-"气泡": "res://dialogic/样式/气泡.tres"
-}
+layout/style_directory={}
 audio/channel_defaults={
 "": {
 "audio_bus": "",
@@ -121,10 +118,6 @@ audio/channel_defaults={
 
 window/stretch/mode="viewport"
 window/stretch/aspect="keep_width"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/dialogic/plugin.cfg")
 
 [input]
 

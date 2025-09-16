@@ -230,14 +230,26 @@ func _physics_process(_delta: float) -> void:
 		NPCState.KaliaoState.TRIGGER_DIALOG:
 			velocity = Vector2.ZERO
 			sprite.stop()
+
 			if dialog_timeline != "":
-				# 【改】只有在没有 Cutscene 接管时，才在这里禁玩家移动（避免抢控制）
+				# 若没有 Cutscene 接管，暂时禁用玩家移动
 				if not (Engine.has_singleton("Cutscene") and Cutscene.is_active()):
 					if Global.player and Global.player.has_method("set_movement_enabled"):
 						Global.player.set_movement_enabled(false, true)
-				Dialogic.start(dialog_timeline)
+
+				# ✅ 真正启动对话，并拿到 layout
+				var layout := Dialogic.start(dialog_timeline)
+
+				# ✅ 关键：当帧绑定所有在场角色的锚点（玩家/卡里奥/布鲁斯等）
+				if layout:
+					BalloonBinder.bind_all(layout)
+				else:
+					push_error("[kaliao] Dialogic.start() 返回 null，无法绑定气泡")
+
+				# 保持你原有的结束监听
 				if not Dialogic.timeline_ended.is_connected(_on_dialog_finished):
 					Dialogic.timeline_ended.connect(_on_dialog_finished)
+
 				set_state(NPCState.KaliaoState.WAITING_DIALOG_FINISH)
 			else:
 				print("【kaliao】【警告】TRIGGER_DIALOG 时 dialog_timeline 为空，无法播放对话。")

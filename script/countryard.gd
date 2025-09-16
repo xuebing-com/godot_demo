@@ -111,45 +111,9 @@ func _run_cutscene_body() -> void:
 		push_error("❌ Dialogic.start() 返回 null")
 		return
 
-	# === 关键：注册角色到各自锚点（气泡跟随）===
-	# 1) 加载 .dch（角色定义资源）
-	var kaliao_dch : Resource = load("res://dialogic/character/kaliao.dch")
-	var bruce_dch  : Resource = load("res://dialogic/character/bulusi.dch")
-	# 如有第三位
-	# var ilisi_dch  : Resource = load("res://dialogic/character/ilishi.dch")
-
-	# 2) 拿头顶锚点（场景中的实例）
-	var kaliao_anchor: Node2D = _kaliao.get_node_or_null("DialogAnchor")
-
-	var bruce_anchor: Node2D = null
-	if is_instance_valid(_bruce):
-		bruce_anchor = _bruce.get_node_or_null("DialogAnchor") as Node2D
-	# 如果还有第三位
-	# var ilisi_anchor: Node2D = null
-	# if is_instance_valid(_ilisi):
-	#     ilisi_anchor = _ilisi.get_node_or_null("DialogAnchor") as Node2D
-
-	# 3) 调用 layout.register_character(dch, anchor)
-	if layout.has_method("register_character"):
-		if kaliao_dch and kaliao_anchor:
-			layout.register_character(kaliao_dch, kaliao_anchor)
-		else:
-			push_error("⚠️ Kaliao 的 dch 或 DialogAnchor 缺失")
-
-		if bruce_dch and bruce_anchor:
-			layout.register_character(bruce_dch, bruce_anchor)
-		else:
-			print("ℹ️ Bruce 的 dch 或 DialogAnchor 缺失（若无台词可忽略）")
-
-		# 如果有第三人
-		# if ilisi_dch and ilisi_anchor:
-		# 	layout.register_character(ilisi_dch, ilisi_anchor)
-	else:
-		push_error("❌ 当前 Dialogic 不支持 register_character（确认模块/版本）")
-
-	# （可选）偏移/防出屏设置（有的版本提供 set_character_options）
-	# if layout.has_method("set_character_options"):
-	# 	layout.set_character_options(kaliao_dch, { "offset": Vector2(0, -12), "clamp_to_viewport": true })
+	# ✅ 一行：自动注册“当前场景中所有带 DialogAnchor.gd 的角色”
+	#    要求每个 DialogAnchor.gd 已设置 dch_path 指向对应 .dch
+	BalloonBinder.bind_all(layout)
 
 	# 切卡里奥状态到 TRIGGER_DIALOG（保留你的逻辑）
 	if _kaliao.has_method("set_state") and _has_kaliao_state("TRIGGER_DIALOG"):
@@ -163,7 +127,6 @@ func _run_cutscene_body() -> void:
 		if not "story_flags" in Global:
 			Global.story_flags = {}
 		Global.story_flags["intro_B_done"] = true
-
 
 
 # ----------------- 工具 & 事件 -----------------

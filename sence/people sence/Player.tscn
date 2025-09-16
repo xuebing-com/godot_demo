@@ -1,8 +1,9 @@
-[gd_scene load_steps=26 format=3 uid="uid://k870gunbuj72"]
+[gd_scene load_steps=27 format=3 uid="uid://k870gunbuj72"]
 
 [ext_resource type="Script" path="res://script/people_script/player.gd" id="1_prmcm"]
 [ext_resource type="Texture2D" uid="uid://djituyuntx02v" path="res://resource/people sprite frames/player sprite frames1.png" id="2_ip6th"]
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="3_ob0hw"]
+[ext_resource type="Script" path="res://script/Dialogic/Player_DialogAnchor.gd" id="4_m486k"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_36dee"]
 atlas = ExtResource("2_ip6th")
@@ -211,3 +212,8 @@ limit_smoothed = true
 
 [node name="Marker2D" type="Marker2D" parent="."]
 position = Vector2(0, -23)
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(4, -23)
+script = ExtResource("4_m486k")
+dch_path = "res://dialogic/character/玩家.dch"

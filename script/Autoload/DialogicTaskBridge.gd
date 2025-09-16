@@ -1,7 +1,6 @@
 extends Node
 
 func _ready() -> void:
-	# 兼容不同接入方式：优先单例，其次 /root
 	var D := _get_dialogic()
 	if D and D.has_signal("signal_event"):
 		if not D.signal_event.is_connected(_on_dialogic_signal):
@@ -9,6 +8,7 @@ func _ready() -> void:
 	else:
 		print("【Bridge】❌ 找不到 Dialogic 或没有 signal_event")
 
+# 兼容不同接入方式：优先单例，其次 /root
 func _get_dialogic() -> Node:
 	if Engine.has_singleton("Dialogic"):
 		return Dialogic
