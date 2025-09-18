@@ -1,4 +1,5 @@
 extends Camera2D
+#这个是全局相机
 
 @export var cam_zoom := Vector2(3.5, 3.5)
 #@export var cam_limit_left := -72

@@ -1,4 +1,5 @@
 extends Area2D
+#这个脚本主要负责大厅和伊莉丝对话+对话完大厅多人对话预播放
 
 # 导出单个对话资源
 @export var single_dialogue: String = "res://dialogic/timeline/timeline.dtl"
@@ -31,12 +32,22 @@ func _process(_delta):
 		start_dialogic()
 		
 func start_dialogic():
-	dialogue_started = true
 	interaction_label.visible = false
 	
-	# 启动单人对话
-	Dialogic.start(single_dialogue)
-	
+	# ✅ 使用 Guard 启动并拿到 layout
+	var layout := DialogicGuard.start_once_and_get_layout(single_dialogue)
+	if layout == null:
+		print("【npc】busy 或启动失败：", single_dialogue)
+		if player_in_range:
+			interaction_label.visible = true
+		return
+
+	# ✅ 单独调用 Balloon 绑定
+	BalloonBinder.bind_all(layout)
+
+	# 到这里说明这段对话已成功启动
+	dialogue_started = true
+
 	# 禁用玩家移动
 	if player_ref:
 		player_ref.set_movement_enabled(false)
@@ -51,7 +62,7 @@ func _on_timeline_ended():
 	# 恢复玩家移动
 	if player_ref:
 		player_ref.set_movement_enabled(true)
-		print("玩家移动恢复")
+		print("【npc】玩家移动恢复")
 		
 	TaskBus.emit_event(&"TALK_ILIS_DONE")
 	
@@ -64,7 +75,7 @@ func _on_timeline_ended():
 	
 # 启动多人对话倒计时
 func _start_multi_dialogue_after_delay():
-	print("开始多人对话倒计时")
+	print("【npc】开始多人对话倒计时")
 	
 	# 获取全局对话管理器（自动加载版本）
 	var dialogue_manager = get_node("/root/DialogueManager")
@@ -73,4 +84,4 @@ func _start_multi_dialogue_after_delay():
 		# 启动多人对话倒计时，并传递玩家引用
 		dialogue_manager.start_multi_dialogue(multi_dialogue, player_ref)
 	else:
-		push_error("对话管理器或玩家引用未找到！")
+		push_error("【npc】对话管理器或玩家引用未找到！")

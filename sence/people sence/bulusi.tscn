@@ -200,7 +200,7 @@ script = ExtResource("2_hevhr")
 position = Vector2(0.193748, 6.62999)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(-0.039238, 5.13459)
+position = Vector2(0, -13)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 y_sort_enabled = true

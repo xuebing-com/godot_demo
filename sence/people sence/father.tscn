@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://dw242730607nc"]
+[gd_scene load_steps=5 format=3 uid="uid://dw242730607nc"]
 
 [ext_resource type="Texture2D" uid="uid://bffsim1rpo3ue" path="res://resource/people sprites/father.png" id="1_apm2q"]
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_cdt0w"]
 [ext_resource type="Script" path="res://script/people_script/father.gd" id="2_vfaxh"]
+[ext_resource type="Script" path="res://script/Dialogic/father_DialogAnchor.gd" id="4_1ko86"]
 
 [node name="father" type="Sprite2D"]
 texture = ExtResource("1_apm2q")
@@ -12,4 +13,8 @@ script = ExtResource("2_vfaxh")
 position = Vector2(0.628006, 22.7374)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(-0.0170517, 19.9908)
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(6, -22)
+script = ExtResource("4_1ko86")
+dch_path = "res://dialogic/character/father.dch"

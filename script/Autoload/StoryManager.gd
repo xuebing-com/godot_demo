@@ -1,4 +1,5 @@
 extends Node
+#这个脚本是剧情管理器
 
 signal segment_started(id: String)
 signal segment_completed(id: String)

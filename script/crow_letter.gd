@@ -1,4 +1,5 @@
 extends Area2D
+#这个脚本主要负责：在玩家房间中，乌鸦送信的全流程的逻辑
 
 
 signal letter_opened        # 打开时发出

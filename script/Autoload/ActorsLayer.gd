@@ -1,4 +1,6 @@
 extends Node2D
+#这个脚本主要负责角色的前后遮挡，按Y轴排序（因为角色都是实例化的，不在一个场景下）
+
 @export var base_z := 0            # 角色基础层（与 TileMap 的 -10/+10 隔开）
 @export var use_foot_offset := true
 @export var foot_offset_px := 24.0 # 按你角色像素高度微调

@@ -200,7 +200,7 @@ script = ExtResource("2_xxqug")
 position = Vector2(0.22118, 18.0185)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0.545075, 16.8284)
+position = Vector2(0, -4)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0.706139, -3.79415)

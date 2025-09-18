@@ -1,4 +1,6 @@
 extends Area2D
+#这个脚本主要负责：大厅隐藏的信的逻辑
+
 class_name InteractableLetter
 
 signal letter_opened        # 打开时发出
@@ -39,26 +41,24 @@ func _hide_letter():
 	is_popup_open = false
 	popup_ui.visible = false
 	hide_hint_label.visible = false
-	
+
 	if player_in_range:
 		interaction_label.visible = true
-	
-	#如果马上要触发卡里奥，就不要解锁，让禁用状态延续到卡里奥完成
-	var will_trigger_kaliao:=(not letter_read)and(Global.kaliao!=null)
-	if not will_trigger_kaliao and player_ref:
-		player_ref.set_movement_enable(true)
-		
-	#首次阅读，触发卡里奥流程（保持禁用）
-	if not letter_read:
-		letter_read=true
-		if Global.kaliao:
-			Global.kaliao.trigger_letter_steal_event()
-		else:
-			print("【interactable_letter】Global.kaliao为null,无法触发")
-			
-	#兜底：既然触发不了卡里奥，就别让玩家一直被锁
-		if player_ref:
-			player_ref.set_movement_enabled(true)
+
+	# 是否会触发卡里奥流程：首次阅读 + 有卡里奥
+	var will_trigger_kaliao := (not letter_read) and (Global.kaliao != null)
+
+	# ✅ 情况 A：这次收起信会触发卡里奥 → 继续保持禁用（不要解锁）
+	if will_trigger_kaliao:
+		# 首次阅读标记
+		letter_read = true
+		# 触发卡里奥的夺信流程（期间玩家保持禁用）
+		Global.kaliao.trigger_letter_steal_event()
+		return
+
+	# ✅ 情况 B：不会触发卡里奥（比如已经读过，或当前没有卡里奥）→ 解锁
+	if player_ref and player_ref.has_method("set_movement_enabled"):
+		player_ref.set_movement_enabled(true)
 
 func _on_body_entered(body):
 	if body.is_in_group("player"):

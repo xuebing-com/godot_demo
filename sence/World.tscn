@@ -428,7 +428,7 @@ position = Vector2(79, -236)
 position = Vector2(36, -236)
 
 [node name="8" type="Node2D" parent="KaliaoLeaveRoute"]
-position = Vector2(10, -236)
+position = Vector2(37, -281)
 
 [node name="9" type="Node2D" parent="KaliaoLeaveRoute"]
 position = Vector2(10, -300)

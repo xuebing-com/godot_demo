@@ -1,4 +1,6 @@
 extends Node
+#这个项目主要负责
+#大学士进入房间的全流程演出
 
 @export var crow_scene: PackedScene                      # 指向 res://sence/event/CrowPostman.tscn
 @export var crow_marker_path: NodePath = ^"crow_pos"
@@ -104,7 +106,19 @@ func _start_mester_cutscene() -> void:
 func _on_mester_enter_done() -> void:
 	# 4) 播放卧室对话1（锁玩家移动）
 	print("【player_bedroom】到达入场终点，开始对话1")
-	(mester as Node).call("play_timeline", talk1_timeline, true)
+
+	# ✅ 用 Guard 启动，拿到 layout；只会触发一次，避免重复
+	var layout: Node = DialogicGuard.start_once_and_get_layout(talk1_timeline)
+	if layout == null:
+		push_error("【player_bedroom】❌ 忙碌中或启动失败：" + str(talk1_timeline))
+		# 兜底：别让玩家卡死
+		if Global.player and Global.player.has_method("set_movement_enabled"):
+			Global.player.set_movement_enabled(true, true)
+		return
+
+	# ✅ 统一绑定场景里的对话气泡锚点（大学士、玩家、旁白/门口锚点等）
+	BalloonBinder.bind_all(layout)
+	print("【player_bedroom】✅ Guard+Balloon 对话1启动成功")
 
 	# Dialogic 时间线末尾请发送 {"mester":"talk1_done"}，此处监听
 	if not Dialogic.signal_event.is_connected(_on_dialogic_signal):

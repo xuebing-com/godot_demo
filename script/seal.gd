@@ -1,4 +1,5 @@
 extends Area2D
+#这个脚本主要负责：大厅中的纹章逻辑
 
 @export var interact_action := "interact"  # 你的 E 键映射
 @export var pickup_timeline := "follow_choice2"

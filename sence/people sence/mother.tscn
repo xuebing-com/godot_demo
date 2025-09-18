@@ -1,6 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://clgdqs64lshjv"]
+[gd_scene load_steps=3 format=3 uid="uid://clgdqs64lshjv"]
 
 [ext_resource type="Texture2D" uid="uid://bjd2m5c4xhp6j" path="res://resource/people sprites/mother.png" id="1_4q5s8"]
+[ext_resource type="Script" path="res://script/Dialogic/mother_DialogAnchor.gd" id="2_mgcx0"]
 
 [node name="mother" type="Sprite2D"]
 texture = ExtResource("1_4q5s8")
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(6, -22)
+script = ExtResource("2_mgcx0")
+dch_path = "res://dialogic/character/母亲.dch"

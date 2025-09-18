@@ -1,4 +1,5 @@
 extends Node2D
+#这个脚本主要负责：内庭中的三人对话演出全流程
 
 # —— 场景里的引用（用 NodePath 在面板拖拽绑定）——
 @export var route_kaliao_path: NodePath = ^"Route/kaliao"
@@ -100,7 +101,7 @@ func _run_cutscene_body() -> void:
 	elif "dialog_timeline" in _kaliao:
 		_kaliao.dialog_timeline = timeline_path
 
-	# === 启动 Dialogic（推荐用资源或路径都行）===
+	#=== 启动 Dialogic（推荐用资源或路径都行）===
 	var tl_res := load(timeline_path)
 	if tl_res == null:
 		push_error("❌ 时间线资源丢失: " + timeline_path)

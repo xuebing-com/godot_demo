@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://script/scene_change_script/厨房入口.gd" id="5_qc31g"]
 [ext_resource type="Script" path="res://script/Spawn_Player_Start.gd" id="6_68pl2"]
 [ext_resource type="PackedScene" uid="uid://bpivvq53hm3l" path="res://sence/scene_change_scene/corridor_player_bedroom_exit.tscn" id="7_f4pn1"]
-[ext_resource type="Script" path="res://script/ActorsLayer.gd" id="11_2e3jx"]
+[ext_resource type="Script" path="res://script/Autoload/ActorsLayer.gd" id="11_2e3jx"]
 [ext_resource type="Script" path="res://script/aoli_director.gd" id="11_g3ewk"]
 [ext_resource type="Script" path="res://script/aibote_director.gd" id="11_gf64x"]
 [ext_resource type="PackedScene" uid="uid://bsdxfbk1tqrcy" path="res://sence/people sence/aoli.tscn" id="12_oumqn"]

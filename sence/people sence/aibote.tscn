@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://byuejaxftinqf"]
+[gd_scene load_steps=5 format=3 uid="uid://byuejaxftinqf"]
 
 [ext_resource type="Texture2D" uid="uid://c6drbt7ya856a" path="res://resource/people sprites/aibote.png" id="1_42vgs"]
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_ee1sn"]
 [ext_resource type="Script" path="res://script/people_script/aibote.gd" id="2_xo4ih"]
+[ext_resource type="Script" path="res://script/Dialogic/aibote_DialogAnchor.gd" id="4_2mike"]
 
 [node name="aibote" type="Sprite2D"]
 y_sort_enabled = true
@@ -13,4 +14,9 @@ script = ExtResource("2_xo4ih")
 position = Vector2(0.949112, 22.0657)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(1, 22)
+position = Vector2(0, -1)
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(7, -22)
+script = ExtResource("4_2mike")
+dch_path = "res://dialogic/character/aibote.dch"

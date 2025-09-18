@@ -1,4 +1,6 @@
 extends Area2D
+#这个脚本主要负责：
+#地下室相机演出完了，玩家进入选择区域，偷听/静观其变的全流程逻辑
 
 @export var choice_timeline := "follow_choice"  # 你在 Dialogic 里做好的选择时间线名
 @export var auto_disarm_after_trigger := true            # 触发一次后是否自动失效（防二次触发）
@@ -52,13 +54,32 @@ func _on_body_entered(body: Node) -> void:
 	# （可选）只连一次对话结束信号，用来恢复移动
 	_connect_dialogic_signals_once(player)
 
-	# 启动选择时间线：偷听/静观其变
-	if typeof(Dialogic) != TYPE_NIL:
-		#return
-		DialogicGuard.start_once(choice_timeline)
-		print("【follow_choice】 Dialogic.start(", choice_timeline, ")")
-	else:
+	# === 修正点：Guard + Balloon 两步走 ===
+	if typeof(Dialogic) == TYPE_NIL:
 		push_error("【follow_choice】 ❌ Dialogic 单例不可用，确认插件启用")
+		return
+
+	# 1) 用 Guard 互斥启动并拿到 layout（最稳）
+	var layout: Node = null
+	if "start_once_and_get_layout" in DialogicGuard:
+		layout = DialogicGuard.start_once_and_get_layout(choice_timeline)
+	else:
+		# 如果你的 Guard 还没升级，也可以退化为：
+		# var ok := DialogicGuard.start_once(choice_timeline)
+		# if ok: layout = _find_current_dialogic_layout()
+		layout = null
+
+	if layout == null:
+		print("【follow_choice】❌ 忙碌中或启动失败：", choice_timeline)
+		# 启动失败就把玩家还权，避免卡死
+		if is_instance_valid(player) and player.has_method("set_movement_enabled"):
+			player.set_movement_enabled(true)
+		return
+
+	# 2) 绑定所有气泡锚点（幂等）
+	BalloonBinder.bind_all(layout)
+	print("【follow_choice】 Dialogic.start + Balloon 绑定 OK：", choice_timeline)
+
 
 func _connect_dialogic_signals_once(player_ref: Node) -> void:
 	if _conn_done: return
@@ -109,7 +130,7 @@ func _on_dialogic_timeline_ended(player_ref: Node) -> void:
 
 # 接收dialogic中的信号，字典型
 func _on_dialogic_signal(arg) -> void:
-	print("arg=", arg, " typeof=", typeof(arg))#调试代码
+	print("【follow_choice】arg=", arg, " typeof=", typeof(arg))#调试代码
 
 	var exit_called := false
 	var choice := "" 

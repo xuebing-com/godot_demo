@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DialogicStyle" load_steps=9 format=3 uid="uid://bbe5374vbgtn"]
+[gd_resource type="Resource" script_class="DialogicStyle" load_steps=11 format=3 uid="uid://bbe5374vbgtn"]
 
 [ext_resource type="PackedScene" uid="uid://syki6k0e6aac" path="res://addons/dialogic/Modules/DefaultLayoutParts/Base_TextBubble/text_bubble_base.tscn" id="1_qmaqh"]
 [ext_resource type="Script" path="res://addons/dialogic/Resources/dialogic_style_layer.gd" id="2_tlbbd"]
 [ext_resource type="PackedScene" uid="uid://cn674foxwedqu" path="res://addons/dialogic/Modules/DefaultLayoutParts/Layer_Input/full_advance_input_layer.tscn" id="3_kykpt"]
 [ext_resource type="PackedScene" uid="uid://dm8so82cd1gq2" path="res://dialogic/layout/TextbubbleLayer/custom_textbubble_layer.tscn" id="4_d62x1"]
 [ext_resource type="Script" path="res://addons/dialogic/Resources/dialogic_style.gd" id="5_4mtgk"]
+[ext_resource type="PackedScene" uid="uid://dhk6j6eb6e3q" path="res://addons/dialogic/Modules/DefaultLayoutParts/Layer_VN_Choices/vn_choice_layer.tscn" id="5_ehf11"]
 
 [sub_resource type="Resource" id="Resource_1wi3i"]
 script = ExtResource("2_tlbbd")
@@ -23,15 +24,21 @@ overrides = {
 "text_color": "Color(0.227451, 0.152941, 0.137255, 1)"
 }
 
+[sub_resource type="Resource" id="Resource_ke1hm"]
+script = ExtResource("2_tlbbd")
+scene = ExtResource("5_ehf11")
+overrides = {}
+
 [resource]
 script = ExtResource("5_4mtgk")
 name = "balloon"
-layer_list = Array[String](["10", "11"])
+layer_list = Array[String](["10", "11", "12"])
 layer_info = {
 "": SubResource("Resource_1wi3i"),
 "10": SubResource("Resource_2pafg"),
-"11": SubResource("Resource_dd60s")
+"11": SubResource("Resource_dd60s"),
+"12": SubResource("Resource_ke1hm")
 }
 base_overrides = {}
 layers = Array[ExtResource("2_tlbbd")]([])
-metadata/_latest_layer = "11"
+metadata/_latest_layer = "12"

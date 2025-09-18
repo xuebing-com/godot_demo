@@ -1,4 +1,5 @@
 extends Node2D
+#这个脚本主要负责：内庭中艾莉和修女的演出全流程
 
 # —— 资源与锚点 ——（Inspector 里设置）
 @export var oli_scene: PackedScene                       # res://sence/people sence/aoli.tscn

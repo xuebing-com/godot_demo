@@ -1,4 +1,10 @@
 extends CharacterBody2D
+#这个脚本主要负责：
+#卡里奥的内庭命令取酒演出
+#卡里奥在玩家从厨房出来删掉
+#大厅中播放idle
+#大厅夺信演出+离开
+#状态机+路点逻辑
 
 @export var move_speed := 60
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -194,9 +200,24 @@ func trigger_letter_steal_event():
 	else:
 		print("【kaliao】【警告】steal 路线未找到")
 		return
+		
 	_waiting_first_line_end = true
-	Dialogic.start("kario_first_line_with_choices")
+	
+	# ✅ 使用 Guard 启动
+	var layout := DialogicGuard.start_once_and_get_layout("kario_first_line_with_choices")
+	if layout == null:
+		print("【kaliao】busy，忽略本次启动：kario_first_line_with_choices")
+		return
+
+	# ✅ 单独调用 Balloon 绑定
+	BalloonBinder.bind_all(layout)
+	
+		# 禁用玩家移动，但相机不动
+	if Global.player and Global.player.has_method("set_movement_enabled"):
+		Global.player.set_movement_enabled(false, true)
+		
 	print("【kaliao】第一段夺信对话开始")
+	
 	if not Dialogic.timeline_ended.is_connected(_on_first_line_end):
 		Dialogic.timeline_ended.connect(_on_first_line_end)
 
@@ -237,20 +258,23 @@ func _physics_process(_delta: float) -> void:
 					if Global.player and Global.player.has_method("set_movement_enabled"):
 						Global.player.set_movement_enabled(false, true)
 
-				# ✅ 真正启动对话，并拿到 layout
-				var layout := Dialogic.start(dialog_timeline)
-
-				# ✅ 关键：当帧绑定所有在场角色的锚点（玩家/卡里奥/布鲁斯等）
-				if layout:
-					BalloonBinder.bind_all(layout)
+				# ✅ 一行：单次启动 + 自动绑定气泡（支持名字或路径）
+				# ✅ 使用 Guard：只允许单次启动
+				var layout := DialogicGuard.start_once_and_get_layout(dialog_timeline)
+				if layout == null:
+					print("【kaliao】busy，忽略本次启动：", dialog_timeline)
+					# 忙的话，立刻把玩家控制还回去（避免卡死）
+					if not (Engine.has_singleton("Cutscene") and Cutscene.is_active()):
+						if Global.player and Global.player.has_method("set_movement_enabled"):
+							Global.player.set_movement_enabled(true)
 				else:
-					push_error("[kaliao] Dialogic.start() 返回 null，无法绑定气泡")
-
-				# 保持你原有的结束监听
-				if not Dialogic.timeline_ended.is_connected(_on_dialog_finished):
-					Dialogic.timeline_ended.connect(_on_dialog_finished)
-
-				set_state(NPCState.KaliaoState.WAITING_DIALOG_FINISH)
+					# ✅ 单独调用 Balloon 绑定
+					BalloonBinder.bind_all(layout)
+					
+					# 成功启动则进入等待结束
+					if not Dialogic.timeline_ended.is_connected(_on_dialog_finished):
+						Dialogic.timeline_ended.connect(_on_dialog_finished)
+					set_state(NPCState.KaliaoState.WAITING_DIALOG_FINISH)
 			else:
 				print("【kaliao】【警告】TRIGGER_DIALOG 时 dialog_timeline 为空，无法播放对话。")
 

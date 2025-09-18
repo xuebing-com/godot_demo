@@ -1,7 +1,8 @@
-[gd_scene load_steps=25 format=3 uid="uid://bsdxfbk1tqrcy"]
+[gd_scene load_steps=26 format=3 uid="uid://bsdxfbk1tqrcy"]
 
 [ext_resource type="Script" path="res://script/people_script/aoli.gd" id="2_n47jv"]
 [ext_resource type="Texture2D" uid="uid://bstfrtanvilp0" path="res://resource/people sprite frames/aoli sprite frames.png" id="2_rkfak"]
+[ext_resource type="Script" path="res://script/Dialogic/aoli_DialogAnchor.gd" id="3_qyp8w"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vyoit"]
 atlas = ExtResource("2_rkfak")
@@ -193,7 +194,7 @@ y_sort_enabled = true
 script = ExtResource("2_n47jv")
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0, 2)
+position = Vector2(0, -14)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -19)
@@ -204,3 +205,8 @@ animation = &"idle_down"
 position = Vector2(0, -14)
 scale = Vector2(0.574566, 0.96873)
 shape = SubResource("CircleShape2D_rtxp3")
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(6, -41)
+script = ExtResource("3_qyp8w")
+dch_path = "res://dialogic/character/aoli.dch"

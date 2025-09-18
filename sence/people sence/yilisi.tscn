@@ -1,9 +1,10 @@
-[gd_scene load_steps=28 format=3 uid="uid://daihd1wm3vdyd"]
+[gd_scene load_steps=29 format=3 uid="uid://daihd1wm3vdyd"]
 
 [ext_resource type="Script" path="res://script/people_script/yilisi.gd" id="2_0q2a5"]
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_bdrr2"]
 [ext_resource type="Script" path="res://script/npc.gd" id="2_y783y"]
 [ext_resource type="Texture2D" uid="uid://3kb1fp55lwfu" path="res://resource/people sprite frames/yilisi sprite frames.png" id="4_ybqpm"]
+[ext_resource type="Script" path="res://script/Dialogic/yilisi_DialogAnchor.gd" id="5_qpa3s"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7kflm"]
 atlas = ExtResource("4_ybqpm")
@@ -229,4 +230,9 @@ text = "按E键对话"
 position = Vector2(0.393726, 6.4094)
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(0, 3)
+position = Vector2(0, -15)
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(7, -36)
+script = ExtResource("5_qpa3s")
+dch_path = "res://dialogic/character/yilisi.dch"

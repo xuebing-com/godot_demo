@@ -1,4 +1,6 @@
 extends Node
+#这个脚本主要负责：卡里奥状态机注册？（目前是）
+
 class_name NPCState
 
 enum KaliaoState {

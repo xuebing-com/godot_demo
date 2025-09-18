@@ -1,4 +1,6 @@
 extends Node
+#这个是全局脚本，负责注册一些东西
+
 #以下是对玩家和卡里奥这两个核心节点的引用，这样的好处是方便以后在任何场景使用他们
 #Global.player = player_instance，这就是使用的方法
 #Global.kaliao = kaliao_instance

@@ -1,4 +1,6 @@
 extends Node
+#这个脚本主要负责：控制玩家相机+移动
+#别的脚本演出中有这样的需求的可以直接调用
 
 var _count:int = 0
 var _stack:Array[String] = []     # 可选：记录是谁开了过场，方便调试

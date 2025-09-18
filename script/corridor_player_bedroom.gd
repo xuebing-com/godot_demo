@@ -1,5 +1,6 @@
-# 挂在 corridor 场景根
 extends Node
+#这个脚本主要负责
+#大学士从玩家房间出来后在走廊的全流程演出
 
 const MESTER_SCENE: PackedScene = preload("res://sence/people sence/mester.tscn")
 const ROUTE_NAME := "Mesterroute"             # 你走廊的路线容器名
@@ -57,8 +58,17 @@ func _on_scene_ready() -> void:
 func _on_reached_wp(idx: int) -> void:
 	# 到达第4个路点触发对话2（不锁玩家）
 	if idx == TALK2_TRIGGER_INDEX:
-		# 不锁玩家，且边走边说
-		(mester as Node).call("play_timeline", TALK2_TIMELINE, false, true)
+		print("[Corridor] 到达第 %d 个路点 → 触发对话2" % idx)
+
+		# ✅ 用 Guard 启动并获取 layout
+		var layout: Node = DialogicGuard.start_once_and_get_layout(TALK2_TIMELINE)
+		if layout == null:
+			push_error("[Corridor] ❌ 忙碌中或启动失败：" + str(TALK2_TIMELINE))
+			return
+
+		# ✅ 统一绑定所有气泡锚点（大学士、玩家、走廊上的旁白锚点等）
+		BalloonBinder.bind_all(layout)
+		print("[Corridor] ✅ Guard+Balloon 对话2启动成功")
 
 func _on_route_finished() -> void:
 	# 大学士到书房门口

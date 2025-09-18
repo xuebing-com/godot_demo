@@ -1,4 +1,5 @@
 extends Node2D
+#这个脚本主要负责：终点信标
 
 signal reached                  # 玩家进入范围
 signal target_screen_visible(is_visible: bool)  # 目标是否在屏内（给箭头用）

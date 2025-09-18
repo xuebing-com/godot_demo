@@ -1,4 +1,7 @@
 extends Node
+#这个脚本主要负责：
+#多人对话的全流程逻辑，防止二次触发
+#结尾检测卡里奥是否开始夺信演出
 
 # 存储角色标记点 {角色名: Marker2D}
 var character_markers = {}
@@ -14,13 +17,13 @@ var player_ref
 func _ready():
 	# 正确连接 signal_event 信号
 	Dialogic.signal_event.connect(_on_dialogic_signal)
-	print("信号连接成功")
+	print("【dialogue_manager】信号连接成功")
 
 func _on_dialogic_signal(argument):
 	if typeof(argument) == TYPE_DICTIONARY:
 		if argument.has("signal") and argument["signal"] == "focus_camera_on":
 			var character_name = str(argument.get("character", "")).strip_edges()
-			print("🎯 聚焦角色：", character_name)
+			print("【dialogue_manager】🎯 聚焦角色：", character_name)
 
 			if character_marker_map.has(character_name):
 				var target_position = character_marker_map[character_name].global_position
@@ -32,96 +35,67 @@ func _on_dialogic_signal(argument):
 						target_position,
 						1.0 # 动画时间（秒），你可以改成 1.0 更慢
 					).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-					print("✅ 相机平滑移动到角色：", character_name)
+					print("【dialogue_manager】✅ 相机平滑移动到角色：", character_name)
 			else:
 				push_error("❌ 未注册角色标记点：" + character_name)
 
 # 注册角色标记点
 func register_character(character_name: String, marker: Node2D) -> void:
 	character_marker_map[character_name] = marker
-	print("✅ 已注册角色：", character_name)
+	print("【dialogue_manager】✅ 已注册角色：", character_name)
 	
 # 开始多人对话（检查是否已播放过）
 func start_multi_dialogue(dialogue_path: String, player: Node):
-	# 保存玩家引用
-	current_player = player
-	
-		# 🟢 获取玩家相机
-	if current_player.has_node("Camera2D"):
-		player_camera = current_player.get_node("Camera2D")
-		player_camera.enabled = false
-		print("🎥 玩家相机已禁用")
-	
-	# 🟢 获取场景中的对话相机
-	# 启用独立的对话相机（注意：它就是Camera2D）
-	if DialogCameraScene:
-		DialogCameraScene.enabled = true
-		print("全局相机启动")
-	else:
-		push_error("❌ 无法访问全局对话相机 DialogCameraScene")
-	
-	# 检查是否已播放过该对话
+	# 🛑 开头先检查是否已经播过
 	if multi_dialogue_played.has(dialogue_path):
-		print("多人对话已播放过，跳过: ", dialogue_path)
-		# 如果已播放过，立即恢复玩家移动
-		if current_player and current_player.has_method("set_movement_enabled"):
-			current_player.set_movement_enabled(true)
+		print("【dialogue_manager】⚠️ 多人对话已播放过，跳过:", dialogue_path)
 		return
 	
-	print("开始多人对话倒计时: ", delay_duration, "秒")
+	current_player = player
 	
-	# 倒计时期间禁用玩家移动
-	if current_player and current_player.has_method("set_movement_enabled"):
-		current_player.set_movement_enabled(false)
-		print("多人对话倒计时期间，玩家移动已禁用")
-	
-	var timer = Timer.new()
-	add_child(timer)
-	timer.wait_time = delay_duration
-	timer.one_shot = true
-	
-	# 连接信号并传递对话路径
-	timer.timeout.connect(_on_dialogue_delay_timeout.bind(dialogue_path))
-	timer.start()
+	# ✅ 进入 Cutscene（0.5s 延迟 + 相机切换）
+	var cam_marker := get_node_or_null("BanquetCameraMarker") as Node2D
+	await Cutscene.begin("banquet_multi", cam_marker, 0.5)
 
-# 倒计时结束回调
-func _on_dialogue_delay_timeout(dialogue_path: String):
-	print("倒计时结束，启动多人对话: ", dialogue_path)
-	
-	# 启动多人对话
-	current_dialog = Dialogic.start(dialogue_path)
-	
-	# 确保对话成功启动
-	if current_dialog:
-		print("✅ 多人对话成功启动")
-		# 标记该对话已播放
-		multi_dialogue_played[dialogue_path] = true
-		# 🟢 连接对话结束信号
-		if not Dialogic.timeline_ended.is_connected(_on_timeline_ended):
-			Dialogic.timeline_ended.connect(_on_timeline_ended)
-	else:
-		print("❌ 多人对话启动失败")
-		# 如果启动失败，恢复玩家移动
-		if current_player and current_player.has_method("set_movement_enabled"):
-			current_player.set_movement_enabled(true)
+	# ✅ 启动多人对话（Guard + Balloon）
+	var layout: Node = DialogicGuard.start_once_and_get_layout(dialogue_path)
+	if layout == null:
+		print("【dialogue_manager】❌ 忙碌中或启动失败：", dialogue_path)
+		await Cutscene.end("banquet_multi")
+		return
+	BalloonBinder.bind_all(layout)
+
+	multi_dialogue_played[dialogue_path] = true
+	current_dialog = layout
+
+	# ✅ 监听对话结束
+	if not Dialogic.timeline_ended.is_connected(_on_multi_dialogue_end):
+		Dialogic.timeline_ended.connect(_on_multi_dialogue_end, Object.CONNECT_ONE_SHOT)
+
+func _on_multi_dialogue_end():
+	print("【dialogue_manager】🎬 多人对话结束")
+	await Cutscene.end("banquet_multi")  # 自动切回玩家相机 + 恢复移动
+	TaskBus.emit_event(&"BANQUET_DONE")
+	current_dialog = null
+	current_player = null
 
 # 对话结束清理
 func _on_timeline_ended():
-	print("多人对话结束")
+	print("【dialogue_manager】多人对话结束")
 	
 	# 恢复玩家移动
 	if current_player and current_player.has_method("set_movement_enabled"):
 		current_player.set_movement_enabled(true)
-		print("多人对话结束，玩家移动已恢复")
+		print("【dialogue_manager】多人对话结束，玩家移动已恢复")
 	
 	# 切换回玩家相机
 	if DialogCameraScene:
 		DialogCameraScene.enabled = false
-		print("对话相机禁用")
+		print("【dialogue_manager】对话相机禁用")
 
 	if current_player and current_player.has_node("Camera2D"):
 		current_player.get_node("Camera2D").enabled = true
-		print("玩家相机启动")
+		print("【dialogue_manager】玩家相机启动")
 		
 	TaskBus.emit_event(&"BANQUET_DONE")
 	
@@ -138,6 +112,16 @@ func _on_dialogic_signal_timeline_end(timeline_name):
 func wait_for_kaliao_then_start_next():
 	while not Global.kaliao or not Global.kaliao.has_reached(Global.player.global_position):
 		await get_tree().create_timer(0.1).timeout
-	Dialogic.start("kaliao_take_letter")
+	
+	# ✅ 单次触发 + 直接拿 layout
+	var layout: Node = DialogicGuard.start_once_and_get_layout("kaliao_take_letter")
+	if layout == null:
+		print("【dialogue_manager】❌ 忙碌中，第二段夺信对话未启动")
+		return
+
+	# ✅ 绑定所有气泡锚点
+	BalloonBinder.bind_all(layout)
+
+	print("【dialogue_manager】✅ 第二段夺信对话启动并完成绑定")
 
 

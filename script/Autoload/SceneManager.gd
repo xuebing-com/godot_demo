@@ -48,7 +48,7 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 		return
 
 	is_loading = true
-	print("=== 开始加载场景 ===")
+	print("【SceneManager】=== 开始加载场景 ===")
 
 	# 淡出动画
 	if play_transition and transition and transition.has_method("fade_out"):
@@ -79,7 +79,7 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 	var new_scene = load(path).instantiate()
 	scene_container.add_child(new_scene)
 	current_scene = new_scene
-	print("添加新场景: ", new_scene.name)
+	print("【SceneManager】添加新场景: ", new_scene.name)
 
 	# 添加玩家到新场景
 	current_scene.add_child(player)
@@ -118,7 +118,7 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 		player.set_movement_enabled(can_enable)
 
 	is_loading = false
-	print("=== 场景加载完成 ===")
+	print("【SceneManager】=== 场景加载完成 ===")
 
 	# 加载卡里奥
 	if path == "res://sence/countryard.tscn":
@@ -171,19 +171,19 @@ func _spawn_mysteryman(pos: Vector2, parent: Node = null) -> void:
 	# 已存在：只更新位置
 	if is_instance_valid(mysteryman):
 		mysteryman.global_position = pos
-		print("[SceneManager] reuse mysteryman @", pos)
+		print("【SceneManager】 reuse mysteryman @", pos)
 		# 如有指定父节点且不一致，可择需重挂：
 		if parent and mysteryman.get_parent() != parent:
 			mysteryman.get_parent().remove_child(mysteryman)
 			parent.add_child(mysteryman)
-			print("[SceneManager] reparent to", parent.name)
+			print("【SceneManager】 reparent to", parent.name)
 		return
 
 	# 路径务必确认：用编辑器“Copy Path”覆盖掉这里
 	var scene_path := "res://sence/people sence/mysteryman.tscn"
 	var ps := load(scene_path)
 	if ps == null:
-		push_error("[SceneManager] ❌ 加载神秘人失败，路径错误：%s" % scene_path)
+		push_error("【SceneManager】 ❌ 加载神秘人失败，路径错误：%s" % scene_path)
 		return
 
 	mysteryman = (ps as PackedScene).instantiate() as Node2D
@@ -192,10 +192,10 @@ func _spawn_mysteryman(pos: Vector2, parent: Node = null) -> void:
 	# 选父节点：优先用传入的 parent，没有则退回 current_scene
 	if parent:
 		parent.add_child(mysteryman)
-		print("[SceneManager] spawned mysteryman under parent", parent.name, "@", pos)
+		print("【SceneManager】 spawned mysteryman under parent", parent.name, "@", pos)
 	else:
 		get_tree().current_scene.add_child(mysteryman)
-		print("[SceneManager] spawned mysteryman under current_scene @", pos)
+		print("【SceneManager】 spawned mysteryman under current_scene @", pos)
 
 	if typeof(Global) != TYPE_NIL:
 		Global.mysteryman = mysteryman

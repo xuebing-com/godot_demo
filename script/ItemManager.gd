@@ -1,5 +1,5 @@
 extends Node
-#做什么：统一“刷/销物品”的入口，带去重逻辑
+#这个脚本主要负责：统一“刷/销物品”的入口，带去重逻辑
 
 # 通用：用 key 做一次性刷新的标记（比如 "brooch_basement"）
 var _spawned_flags := {}

@@ -18,12 +18,12 @@ config/icon="res://icon.svg"
 [autoload]
 
 Transition="*res://sence/transition.tscn"
-SceneManager="*res://script/SceneManager.gd"
+SceneManager="*res://script/Autoload/SceneManager.gd"
 DialogueManager="*res://script/dialogue_manager.gd"
-DialogCameraScene="*res://script/dialog_camera_scene.gd"
+DialogCameraScene="*res://script/Autoload/dialog_camera_scene.gd"
 TaskTip="*res://sence/task_tip.tscn"
-Global="*res://script/Global.gd"
-NpcState="*res://script/npc_state.gd"
+Global="*res://script/Autoload/Global.gd"
+NpcState="*res://script/Autoload/npc_state.gd"
 UiRoot="*res://sence/UIRoot.tscn"
 TaskBus="*res://script/Tasks/TaskBus.gd"
 TaskSystem="*res://script/Tasks/TaskSystem.gd"
@@ -34,6 +34,7 @@ StoryManager="*res://script/Autoload/StoryManager.gd"
 Cutscene="*res://script/Autoload/Cutscene.gd"
 BalloonBinder="*res://script/Autoload/BalloonBinder.gd"
 Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"
+ActorsLayer="*res://script/Autoload/ActorsLayer.gd"
 
 [dialogic]
 
@@ -50,7 +51,8 @@ directories/dch_directory={
 "母亲": "res://dialogic/character/母亲.dch",
 "父亲": "res://dialogic/character/father.dch",
 "神秘人": "res://dialogic/character/神秘人.dch",
-"艾伯特": "res://dialogic/character/aibote.dch"
+"艾伯特": "res://dialogic/character/aibote.dch",
+"？": "res://dialogic/character/伪角色.dch"
 }
 directories/dtl_directory={
 "crow_letter": "res://dialogic/timeline/crow_letter.dtl",

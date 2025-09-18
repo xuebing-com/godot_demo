@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dycrtgj4bdo4v"]
+[gd_scene load_steps=13 format=3 uid="uid://dycrtgj4bdo4v"]
 
 [ext_resource type="Texture2D" uid="uid://c4012g5gga20t" path="res://resource/hall true formal.png" id="1_nhq52"]
 [ext_resource type="Texture2D" uid="uid://dyf04ypwfc3bj" path="res://resource/countryard formal.png" id="2_lxwax"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://dbpkmf52wc1bw" path="res://sence/scene_change_scene/厨房出口.tscn" id="4_6srgw"]
 [ext_resource type="PackedScene" uid="uid://dlihh66dtuo5m" path="res://sence/wine.tscn" id="6_ymhop"]
 [ext_resource type="PackedScene" uid="uid://bf2cycaqbs0pw" path="res://sence/corpse_scene.tscn" id="7_0sixg"]
+[ext_resource type="Script" path="res://script/Dialogic/士兵1_DialogAnchor.gd" id="7_h6jre"]
+[ext_resource type="Script" path="res://script/Dialogic/士兵2_DialogAnchor.gd" id="8_kp2j6"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e01nf"]
 texture = ExtResource("1_nhq52")
@@ -797,5 +799,15 @@ corpse_marker = NodePath("../CorpseScene/CorpseFocus")
 
 [node name="CorpseScene" parent="." instance=ExtResource("7_0sixg")]
 position = Vector2(315, 30)
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(335, 19)
+script = ExtResource("7_h6jre")
+dch_path = "res://dialogic/character/士兵1.dch"
+
+[node name="DialogAnchor2" type="Marker2D" parent="."]
+position = Vector2(343, 40)
+script = ExtResource("8_kp2j6")
+dch_path = "res://dialogic/character/士兵2.dch"
 
 [editable path="CorpseScene"]

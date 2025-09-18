@@ -1,4 +1,6 @@
 extends Node2D
+#选择回座位选项，到达终点信标的演出全流程控制
+#最后收束为：回大厅
 
 # ====== 配置（在检查器里填好） ======
 @export var camera_marker_path: NodePath
@@ -215,16 +217,18 @@ func _run_cutscene() -> void:
 		if _player and _player.has_method("set_camera_active"):
 			_player.set_camera_active(true)
 		
-	# 6) 弹出 Dialogic 对话
-	var D := _get_dialogic()
-	if D:
-		# ✅ 在开始时间线之前更新任务提示：寻找声音来源
-		#TaskBus.emit_event(&"FIND_SOUND")
-			
-		_set_dialogic_var(VAR_RETURN_CHOICE, "")   # 清空旧值（仅记录，不读取）
-		D.start(dialogic_timeline)                  # 用时间线字符串
-	else:
-		push_warning("_run_cutscene(): 没有找到 Dialogic 单例，无法开始时间线")
+	# 6) 弹出 Dialogic 对话（改为 Guard + BalloonBinder）
+	_set_dialogic_var(VAR_RETURN_CHOICE, "")   # 清空旧值
+
+	var layout: Node = DialogicGuard.start_once_and_get_layout(dialogic_timeline)
+	if layout == null:
+		push_error("【return_show】❌ 忙碌中或启动失败：" + dialogic_timeline)
+		# 兜底：不要让玩家卡死
+		_enable_player()
+		return
+
+	BalloonBinder.bind_all(layout)
+	print("【return_show】✅ Guard+Balloon 对话启动成功")
 
 # ========== Dialogic 变量桥（保留兼容，但当前不使用） ==========
 func _on_dialogic_variable_changed(var_name: String, new_value) -> void:

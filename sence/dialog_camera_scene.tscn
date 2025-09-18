@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://cqbetjc6ehng1"]
 
-[ext_resource type="Script" path="res://script/dialog_camera_scene.gd" id="1_r75e7"]
+[ext_resource type="Script" path="res://script/Autoload/dialog_camera_scene.gd" id="1_r75e7"]
 
 [node name="DialogCameraScene" type="Camera2D" groups=["global_cam"]]
 enabled = false

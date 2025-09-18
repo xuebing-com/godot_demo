@@ -1,4 +1,8 @@
 extends Node2D
+#这个脚本主要负责
+#监听玩家回座位/跟随他的选择
+#直接播放return1对话
+#实例化终点信标+箭头，到达时统一关闭
 
 var choice_ui: Control = null
 
@@ -104,11 +108,11 @@ func _on_choice_selected(option: String) -> void:
 	if option == "follow":
 		# ✅ 告诉任务系统：跟随线
 		TaskBus.emit_event(&"CHOICE_SELECTED", {"choice":"follow"})
-		print("👉 后续执行：跟踪卡里奥的剧情入口")
+		print("【World】👉 后续执行：跟踪卡里奥的剧情入口")
 	elif option == "return":
 		# ✅ 告诉任务系统：回座位线（把阶段切到 ST_SEAT）
 		TaskBus.emit_event(&"CHOICE_SELECTED", {"choice":"seat"})
-		print("👉 后续执行：回到座位的剧情入口")
+		print("【World】👉 后续执行：回到座位的剧情入口")
 		_start_return_flow()
 		
 #选择“回座位”后一秒播放对话		
@@ -123,7 +127,26 @@ func _start_return_flow() -> void:
 	# ② 正式开对话前，再锁一次，防止中间被其他逻辑误解锁
 	_lock_player("return_flow:before_dialogic_start")
 	# 播放 return1 对话时间线（用资源路径最稳）
-	Dialogic.start("res://dialogic/timeline/return1.dtl")
+
+	# === 改成 Guard + BalloonBinder ===
+	var layout: Node = null
+	if "start_once_and_get_layout" in DialogicGuard:
+		layout = DialogicGuard.start_once_and_get_layout("return1")
+	else:
+		# 如果 Guard 版本没有返回 layout 的接口，可以用 start_once 兜底
+		var ok := DialogicGuard.start_once("return1")
+		if ok:
+			# 兜底方案：在场景树里找当前对话 layout
+			layout = get_tree().get_first_node_in_group("dialogic_layout")
+	
+	if layout == null:
+		print("【World】❌ return1 启动失败或被 Guard 拦截")
+		_unlock_player("return_flow:dialogic_failed") # 避免玩家被锁死
+		return
+
+	# 绑定气泡锚点
+	BalloonBinder.bind_all(layout)
+	print("【World】✅ return1 开始对白 + Balloon 绑定完成")
 	
 	TaskBus.emit_event(&"FIND_SOUND") # 任务系统更新：寻找声音来源
 	
@@ -156,7 +179,7 @@ func _on_dialogic_signal(arg: Variant) -> void:
 			elif d.has("event"): dialogic_name = str(d["event"])
 			else:
 				# 看看长相，调试用（可保留，便于以后扩展）
-				print("【Dialogic】signal_event(dict) =", d)
+				print("【World】signal_event(dict) =", d)
 		TYPE_ARRAY:
 			var a := arg as Array
 			if a.size() > 0: dialogic_name = str(a[0])

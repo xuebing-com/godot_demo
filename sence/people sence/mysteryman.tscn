@@ -1,6 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://d1fnxxtk8cfab"]
+[gd_scene load_steps=3 format=3 uid="uid://d1fnxxtk8cfab"]
 
 [ext_resource type="Texture2D" uid="uid://k8puj4e6hmls" path="res://resource/people sprites/神秘人.png" id="1_ssuap"]
+[ext_resource type="Script" path="res://script/Dialogic/Mysteryman_DialogAnchor.gd" id="2_lubi6"]
 
 [node name="Mysteryman" type="Sprite2D"]
 texture = ExtResource("1_ssuap")
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(5, -22)
+script = ExtResource("2_lubi6")
+dch_path = "res://dialogic/character/神秘人.dch"

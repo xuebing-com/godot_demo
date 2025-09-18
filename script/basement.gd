@@ -1,4 +1,5 @@
 extends Node2D
+#这个脚本主要负责：玩家一进入地下室的相机演出，最后回到玩家身上
 
 # —— 在编辑器里把这两个导出字段拖到各自的 Marker2D —— 
 @export var mysteryman_marker: NodePath   # 指向地下室里的 Mysteryman_pos（Marker2D）
@@ -6,6 +7,7 @@ extends Node2D
 @export var delay_before_cut := 1.0       # 进入后等待 1 秒再切镜头
 @export var hold_on_focus := 1.0          # 停在两人/镜头点上 1 秒
 @export var pan_back_duration := 1.0      # 平移回玩家耗时 1 秒
+
 
 func _ready() -> void:
 	# 1) 定位 Marker，多级兜底找 Marker 的时候更保险，三层兜底（拖路径 → 节点名 → 在子树里搜索）
@@ -55,7 +57,7 @@ func _start_basement_intro() -> void:
 		if player:
 			DialogCameraScene.take_over_and_jump(player)
 		else:
-			push_warning("找不到 camera_focus_marker 与 player，无法切镜头")
+			push_warning("【basement】找不到 camera_focus_marker 与 player，无法切镜头")
 
 	# 2.3 在焦点处停留
 	await get_tree().create_timer(hold_on_focus).timeout

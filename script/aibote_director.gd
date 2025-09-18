@@ -1,4 +1,5 @@
 extends Node2D
+#这个脚本主要负责内庭中艾伯特和士兵的演出全流程
 
 # —— 资源与锚点 ——（在 Inspector 指好）
 @export var aibote_scene: PackedScene                    # res://sence/people sence/aibote.tscn

@@ -1,4 +1,5 @@
 extends TextureRect
+#这个脚本主要负责箭头的设置
 
 @export var margin: float = 32.0           # 贴边时的内缩
 # @export var min_dist: float = 128.0        # （不再使用）距离小于此 → 箭头接近全透明

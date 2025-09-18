@@ -1,7 +1,8 @@
-[gd_scene load_steps=25 format=3 uid="uid://c64r0jecvvixt"]
+[gd_scene load_steps=26 format=3 uid="uid://c64r0jecvvixt"]
 
 [ext_resource type="Texture2D" uid="uid://c13b11vxargbn" path="res://resource/people sprite frames/mester sprite frames.png" id="1_5k6fr"]
 [ext_resource type="Script" path="res://script/people_script/mester.gd" id="1_g7j73"]
+[ext_resource type="Script" path="res://script/Dialogic/mester_DialogAnchor.gd" id="3_mmxne"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mbwod"]
 atlas = ExtResource("1_5k6fr")
@@ -200,3 +201,8 @@ animation = &"walk_down"
 position = Vector2(-1.42109e-14, 7)
 scale = Vector2(0.561262, 0.561262)
 shape = SubResource("CapsuleShape2D_3q2g7")
+
+[node name="DialogAnchor" type="Marker2D" parent="."]
+position = Vector2(7, -22)
+script = ExtResource("3_mmxne")
+dch_path = "res://dialogic/character/大学士.dch"

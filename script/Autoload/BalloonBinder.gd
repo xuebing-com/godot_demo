@@ -1,4 +1,6 @@
 extends Node
+#这个脚本主要负责：绑定气泡
+#别的脚本可以调用
 
 func bind_all(layout: Node) -> void:
 	if layout == null or not layout.has_method("register_character"):

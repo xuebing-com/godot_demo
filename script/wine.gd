@@ -1,4 +1,7 @@
 extends Area2D
+#这个脚本主要负责：
+#厨房中取酒的逻辑
+#取完酒之后，看见尸体的全流程演出
 
 var player_in_range := false
 var has_taken := false
@@ -40,24 +43,24 @@ func _take_wine():
 	label.visible = false
 	sprite.visible = false
 	# 如果你想完全移除节点，也可以用 queue_free()
-	print("玩家拿走了酒！")
+	print("【wine】玩家拿走了酒！")
 	
 	TaskBus.emit_event(&"WINE_TAKEN")#任务总线发送信号给TaskSyetem，取酒完成
 	
 	# 禁用玩家移动（你自定义的方式）
 	if player_ref:
 		player_ref.set_movement_enabled(false)
-		print("禁用玩家移动")
+		print("【wine】禁用玩家移动")
 		# 获取玩家相机
 	if player_ref and player_ref.has_node("Camera2D"):
 		player_camera = player_ref.get_node("Camera2D")
 		player_camera.enabled = false
-		print("🎥 玩家相机已禁用")
+		print("【wine】🎥 玩家相机已禁用")
 
 	# 启用全局相机
 	if dialog_camera:
 		dialog_camera.enabled = true
-	print("🎬 全局演出相机已启用")
+	print("【wine】🎬 全局演出相机已启用")
 
 	# 启动演出逻辑
 	start_corpse_event()
@@ -65,11 +68,35 @@ func _take_wine():
 func start_corpse_event():
 	# 相机瞬间移动到尸体位置
 	DialogCameraScene.instant_focus(corpse_marker)
-	print("相机对焦尸体")
-	# 启动对话
-	Dialogic.start("res://dialogic/timeline/发现尸体.dtl")
-	# 2 秒后相机慢速返回玩家
+	print("【wine】相机对焦尸体")
+
+		# 2) ✅ Guard 启动 + 拿 layout
+	var tl := "res://dialogic/timeline/发现尸体.dtl"
+	var layout := DialogicGuard.start_once_and_get_layout(tl)
+	if layout == null:
+		push_error("【wine】启动失败或忙碌中：" + tl)
+		# 失败要立刻把控制权还回去（防止玩家被锁/相机停在全局）
+		_resume_player_control_now()
+		return
+
+	# 3) ✅ 绑定气泡锚点（确保尸体/玩家/旁白等锚点都在组 balloon_anchor 里）
+	BalloonBinder.bind_all(layout)
+	print("【wine】气泡绑定完成")
+
+	# 2.5秒后相机慢速返回玩家
 	call_deferred("_start_return_camera_timer")
+	
+# 启动失败时、或你想立即收束时，可直接调用这个小工具
+func _resume_player_control_now():
+	# 恢复玩家移动
+	if player_ref and player_ref.has_method("set_movement_enabled"):
+		player_ref.set_movement_enabled(true)
+
+	# 还原相机：关全局 → 开玩家
+	if dialog_camera:
+		dialog_camera.enabled = false
+	if player_camera:
+		player_camera.enabled = true
 	
 func _start_return_camera_timer():
 	await get_tree().create_timer(2.5).timeout
@@ -79,15 +106,15 @@ func _on_timeline_ended():
 	# 恢复玩家移动
 	if player_ref:
 		player_ref.set_movement_enabled(true)
-		print("玩家移动恢复")
+		print("【wine】玩家移动恢复")
 		# 还原相机
 	if dialog_camera:
 		dialog_camera.enabled = false
-		print("📷 全局相机已禁用")
+		print("【wine】📷 全局相机已禁用")
 
 	if player_camera:
 		player_camera.enabled = true
-		print("📷 玩家相机已重新启用")
+		print("【wine】📷 玩家相机已重新启用")
 		
 	TaskBus.emit_event(&"CORPSE_FOUND")
 

@@ -1,4 +1,5 @@
 extends Node
+#这个脚本主要负责：父亲书房的全流程演出，直到玩家选择去王都/去灰寒
 
 #这里是实例化大学士的方法
 const MESTER_SCENE: PackedScene = preload("res://sence/people sence/mester.tscn")
@@ -45,7 +46,7 @@ func _ready() -> void:
 	# 关闭剧情门锁 & 推进阶段
 	_set_cutscene_doors_locked(false)
 	Global.mester_phase = "at_study"   # 或根据后续需求设为 "" 等
-	print("[FatherStudy] Mester spawned at ", marker.global_position)
+	print("【father_study】 Mester spawned at ", marker.global_position)
 	
 	# ===== 进入书房 2 秒后 → 播放父亲对话（锁移动） =====
 	await get_tree().create_timer(2.0).timeout
@@ -63,7 +64,18 @@ func _start_father_flow_only() -> void:
 func _start_father_talk_locked() -> void:
 	if Global.player and Global.player.has_method("set_movement_enabled"):
 		Global.player.set_movement_enabled(false, true)
-	Dialogic.start(father_talk_timeline)
+	
+	# ✅ Guard 启动 + 拿 layout
+	var layout: Node = DialogicGuard.start_once_and_get_layout(father_talk_timeline)
+	if layout == null:
+		push_error("[FatherStudy] 启动父亲对话失败或忙碌中：" + str(father_talk_timeline))
+		# 启动失败要把玩家还权
+		if Global.player and Global.player.has_method("set_movement_enabled"):
+			Global.player.set_movement_enabled(true, true)
+		return
+
+	# ✅ 绑定所有气泡锚点
+	BalloonBinder.bind_all(layout)
 
 	# 监听一次字典事件（father_talk_done / monologue_done）
 	if not _dlg_connected:
@@ -95,7 +107,15 @@ func _play_monologue_after(delay_s: float) -> void:
 	await get_tree().create_timer(delay_s).timeout
 	if not is_inside_tree():
 		return
-	Dialogic.start(monologue_timeline)
+		
+	# ✅ Guard 启动 + 拿 layout（心声不锁移动）
+	var layout: Node = DialogicGuard.start_once_and_get_layout(monologue_timeline)
+	if layout == null:
+		push_error("[FatherStudy] 启动心声失败或忙碌中：" + str(monologue_timeline))
+		return
+
+	# ✅ 绑定所有气泡锚点
+	BalloonBinder.bind_all(layout)
 	# 监听仍然有效，由 _on_dialogic_signal 处理 "monologue_done"
 
 # ----------------- 选择 UI：书房“副本” -----------------
