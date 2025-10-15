@@ -62,6 +62,17 @@ func _ready():
 			"set_flags": ["kaliao_order_wine_done"]
 		},
 		"once": true
+	},
+	{
+	"id": "courtyard_campfire_scene",              # ← 这就是 F6 要用的 segment_id
+	"triggers": [],                                # 调试时 F6 直接启动，不用触发器
+	"prereq":   [],                                # 没有前置
+	"start":    {"type":"director_by_group", "group":"CampfireDirector", "method":"start"},
+	"on_complete": {
+		"set_flags": ["courtyard_campfire_scene_done"],
+		"emit_signals": ["courtyard_campfire_scene_done"]
+	},
+	"once": false                                  # 调试期可以反复启动；正式可设 true
 	}
 ])
 

@@ -189,8 +189,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_43gd4"]
-size = Vector2(14.5834, 22.0589)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_funp6"]
 
 [node name="Player" type="CharacterBody2D"]
 script = ExtResource("1_prmcm")
@@ -201,8 +200,8 @@ animation = &"walk_down"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 9)
-scale = Vector2(0.719999, 0.679999)
-shape = SubResource("RectangleShape2D_43gd4")
+scale = Vector2(0.532572, 0.643405)
+shape = SubResource("CapsuleShape2D_funp6")
 
 [node name="shadow" parent="." instance=ExtResource("3_ob0hw")]
 position = Vector2(-0.480069, 22.9834)

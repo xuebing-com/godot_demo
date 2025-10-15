@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3 uid="uid://cxf1xbgajl0dd"]
+
+[ext_resource type="Script" path="res://script/campfire.gd" id="1_tl8as"]
+[ext_resource type="Texture2D" uid="uid://3enu36nbxoxo" path="res://resource/篝火木头144 144.png" id="1_yj0sk"]
+[ext_resource type="Texture2D" uid="uid://bdiwsosmhnir3" path="res://resource/篝火的火144 144.png" id="2_wikiq"]
+[ext_resource type="Texture2D" uid="uid://ciktf00p4hldo" path="res://resource/篝火的阴影144 144.png" id="3_e8nj3"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_6oem7"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cb0n6"]
+radius = 26.0
+
+[node name="Campfire" type="Node2D" groups=["Campfire"]]
+script = ExtResource("1_tl8as")
+glow_name = &"CampfireGlow"
+
+[node name="WoodBase" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_yj0sk")
+
+[node name="FireSprite" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_wikiq")
+
+[node name="WoodLitOverlay" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_e8nj3")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(0, -9)
+scale = Vector2(3.159, 3.159)
+shape = SubResource("CircleShape2D_6oem7")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(0, -2)
+scale = Vector2(0.798005, 0.65439)
+shape = SubResource("CircleShape2D_cb0n6")
+
+[node name="Label" type="Label" parent="."]
+visible = false
+modulate = Color(0, 0, 0, 1)
+offset_left = 17.0
+offset_top = -43.0
+offset_right = 74.0
+offset_bottom = -20.0
+scale = Vector2(0.615491, 0.615491)
+text = "按E点燃"

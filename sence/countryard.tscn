@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://dftdgqja5ffh1"]
+[gd_scene load_steps=25 format=3 uid="uid://dftdgqja5ffh1"]
 
 [ext_resource type="Texture2D" uid="uid://dyf04ypwfc3bj" path="res://resource/countryard formal.png" id="1_cjxho"]
 [ext_resource type="Script" path="res://script/countryard.gd" id="1_u4juh"]
@@ -17,6 +17,10 @@
 [ext_resource type="PackedScene" uid="uid://caueqtdii18hk" path="res://sence/people sence/nun.tscn" id="13_mmt3d"]
 [ext_resource type="PackedScene" uid="uid://byuejaxftinqf" path="res://sence/people sence/aibote.tscn" id="15_blgg4"]
 [ext_resource type="PackedScene" uid="uid://dvplomq3t23rh" path="res://sence/people sence/soldier.tscn" id="16_3mspq"]
+[ext_resource type="Texture2D" uid="uid://dlwj8lq42i4m4" path="res://resource/篝火的光圈144 252.png" id="18_jwyk7"]
+[ext_resource type="PackedScene" uid="uid://cxf1xbgajl0dd" path="res://sence/campfire.tscn" id="19_0xdg1"]
+[ext_resource type="Script" path="res://script/StageDirector/CampfireDirector.gd" id="20_6xmn6"]
+[ext_resource type="PackedScene" uid="uid://da4740vcsh5k0" path="res://sence/bonfire.tscn" id="20_jxsc1"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n3qo7"]
 texture = ExtResource("1_v4xqi")
@@ -1150,3 +1154,53 @@ soldier_scene = ExtResource("16_3mspq")
 cam_marker_path = NodePath("../cam_aibote")
 aibote_marker_path = NodePath("../aibote_pos")
 soldier_marker_path = NodePath("../soldier_pos")
+
+[node name="GroundDecals" type="Node2D" parent="."]
+
+[node name="CampfireGlow" type="Sprite2D" parent="GroundDecals" groups=["CampfireGlow"]]
+visible = false
+position = Vector2(-92, 114)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("18_jwyk7")
+
+[node name="CampfireGlow2" type="Sprite2D" parent="GroundDecals" groups=["CampfireGlow"]]
+visible = false
+position = Vector2(-176, 142)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("18_jwyk7")
+
+[node name="CampfireGlow4" type="Sprite2D" parent="GroundDecals" groups=["CampfireGlow"]]
+visible = false
+position = Vector2(-229, 83)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("18_jwyk7")
+
+[node name="CampfireGlow3" type="Sprite2D" parent="GroundDecals" groups=["CampfireGlow"]]
+visible = false
+position = Vector2(-138, 49)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("18_jwyk7")
+
+[node name="ActorsAndProps" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Campfire" parent="ActorsAndProps" instance=ExtResource("19_0xdg1")]
+position = Vector2(-92, 114)
+
+[node name="Campfire2" parent="ActorsAndProps" instance=ExtResource("19_0xdg1")]
+position = Vector2(-177, 141)
+campfire_id = &"cf_02"
+glow_name = &"CampfireGlow2"
+
+[node name="Campfire3" parent="ActorsAndProps" instance=ExtResource("19_0xdg1")]
+position = Vector2(-229, 83)
+campfire_id = &"cf_04"
+glow_name = &"CampfireGlow4"
+
+[node name="Bonfire" parent="ActorsAndProps" instance=ExtResource("20_jxsc1")]
+position = Vector2(-138, 49)
+
+[node name="ScreenOverlays" type="Node2D" parent="."]
+
+[node name="CampfireDirector" type="Node" parent="." groups=["CampfireDirector"]]
+script = ExtResource("20_6xmn6")
