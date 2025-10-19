@@ -3,6 +3,8 @@ extends Node
 
 signal segment_started(id: String)
 signal segment_completed(id: String)
+# StoryManager.gd（顶层/Autoload）
+signal segment_done(id: String)   # 任意段落完成都会发这个
 
 var flags := {}               # 剧情旗标
 var completed := {}           # 已完成段
@@ -141,6 +143,13 @@ func _start_segment(seg: Dictionary) -> void:
 				busy = false
 
 func complete(id: String) -> void:
+	# 1) 置 flag（你已有）
+	# 2) 执行 on_complete 的 set_flags / 其它操作（你已有）
+	# 3) 统一发通用信号
+	emit_signal("segment_done", id)
+
+	# 如果你仍想支持 JSON 里的 per-segment emit_signals，可以保留那套；
+	# 但 Godot 要求这些信号必须事先声明，这里就不再依赖它了。
 	var seg = segments.get(id, null)
 	if not seg: return
 

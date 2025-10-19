@@ -68,6 +68,7 @@ directories/dtl_directory={
 "mester_talk2": "res://dialogic/timeline/mester_talk2.dtl",
 "return1": "res://dialogic/timeline/return1.dtl",
 "return2": "res://dialogic/timeline/return2.dtl",
+"yilisi_campfire": "res://dialogic/timeline/yilisi_campfire.dtl",
 "伊莉丝大厅": "res://dialogic/timeline/timeline.dtl",
 "伊莉丝帮你": "res://dialogic/timeline/伊莉丝帮你.dtl",
 "内庭骑马归来": "res://dialogic/timeline/内庭骑马归来.dtl",

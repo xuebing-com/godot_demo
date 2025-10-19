@@ -44,9 +44,12 @@ func start() -> void:
 func _run_cutscene_body() -> void:
 	# 1) 【改】拿到三位演员（卡里奥等待组、其余由本导演实例化）
 	_kaliao = await _await_node_in_group("kaliao")     # 由 SceneManager 实例化
+	
 	_spawn_bruce_and_ilisi()                           # 本导演实例化另外两位
-	_bruce  = await _await_node_in_group("actor_bruce")
-	_ilisi  = await _await_node_in_group("actor_ilisi")
+	if _bruce == null:
+		_bruce  = await _await_node_in_group("actor_bruce")
+	if _ilisi == null:
+		_ilisi  = await _await_node_in_group("actor_yilisi")
 
 	if not _kaliao or not _bruce or not _ilisi:
 		push_error("演员未就位：kaliao/bruce/ilisi 缺失，检查是否实例化")
@@ -135,16 +138,26 @@ func _run_cutscene_body() -> void:
 # 【改】实例化布鲁斯和伊莉丝在内庭中，并加上组，便于 _await_node_in_group() 命中
 func _spawn_bruce_and_ilisi():
 	var layer = Global.get_actors_layer()
+	
+	#布鲁斯
 	if not _bruce and bruce_scene:
 		_bruce = bruce_scene.instantiate()
 		_bruce.name = "Bruce"
 		_bruce.add_to_group("actor_bruce")
 		layer.add_child(_bruce)  # ⬅ 放进 ActorsLayer
-	if not _ilisi and ilisi_scene:
-		_ilisi = ilisi_scene.instantiate()
-		_ilisi.name = "Ilisi"
-		_ilisi.add_to_group("actor_ilisi")
-		layer.add_child(_ilisi) # ⬅ 放进 ActorsLayer
+		
+	#伊莉丝的实例化方法，改版，在伊莉丝脚本加入组，导演们通过组查找	
+	#伊莉丝：如果已经有组就复用，否则新建
+	var il := get_tree().get_first_node_in_group("actor_yilisi")
+	if il:
+		_ilisi = il
+	else:
+		if ilisi_scene:
+			_ilisi = ilisi_scene.instantiate()
+			_ilisi.name = "Ilisi"
+			_ilisi.add_to_group("actor_yilisi")  # 立刻入组
+			layer.add_child(_ilisi)               # 立刻入场景
+
 
 func _get_global_cam() -> Camera2D:
 	var arr := get_tree().get_nodes_in_group("global_cam")

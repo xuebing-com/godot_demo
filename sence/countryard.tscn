@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3 uid="uid://dftdgqja5ffh1"]
+[gd_scene load_steps=26 format=3 uid="uid://dftdgqja5ffh1"]
 
 [ext_resource type="Texture2D" uid="uid://dyf04ypwfc3bj" path="res://resource/countryard formal.png" id="1_cjxho"]
 [ext_resource type="Script" path="res://script/countryard.gd" id="1_u4juh"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://cxf1xbgajl0dd" path="res://sence/campfire.tscn" id="19_0xdg1"]
 [ext_resource type="Script" path="res://script/StageDirector/CampfireDirector.gd" id="20_6xmn6"]
 [ext_resource type="PackedScene" uid="uid://da4740vcsh5k0" path="res://sence/bonfire.tscn" id="20_jxsc1"]
+[ext_resource type="Script" path="res://script/Director/CourtyardCampfireDirector.gd" id="22_k55of"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n3qo7"]
 texture = ExtResource("1_v4xqi")
@@ -1023,8 +1024,8 @@ sources/0 = SubResource("TileSetAtlasSource_n3qo7")
 script = ExtResource("1_u4juh")
 bruce_scene = ExtResource("2_tx448")
 ilisi_scene = ExtResource("3_6ytsc")
-metadata/_edit_horizontal_guides_ = [213.0, 359.0, 385.0, 374.0, 68.0, 49.0]
-metadata/_edit_vertical_guides_ = [128.0]
+metadata/_edit_horizontal_guides_ = [213.0, 359.0, 385.0, 374.0, 49.0, 84.0, 68.0]
+metadata/_edit_vertical_guides_ = [128.0, -33.0, -140.0]
 
 [node name="TileMap" type="TileMap" parent="."]
 z_index = -1
@@ -1121,6 +1122,28 @@ position = Vector2(352, 49)
 [node name="2" type="Node2D" parent="Route/nun"]
 position = Vector2(475, 49)
 
+[node name="yilisi_campfire1" type="Node2D" parent="Route"]
+
+[node name="1" type="Node2D" parent="Route/yilisi_campfire1"]
+position = Vector2(128, 374)
+
+[node name="2" type="Node2D" parent="Route/yilisi_campfire1"]
+position = Vector2(128, 84)
+
+[node name="yilisi_cam[fire2" type="Node2D" parent="Route"]
+
+[node name="3" type="Node2D" parent="Route/yilisi_cam[fire2"]
+position = Vector2(-33, 84)
+
+[node name="4" type="Node2D" parent="Route/yilisi_cam[fire2"]
+position = Vector2(-93, 84)
+
+[node name="5" type="Node2D" parent="Route/yilisi_cam[fire2"]
+position = Vector2(-140, 84)
+
+[node name="6" type="Node2D" parent="Route/yilisi_cam[fire2"]
+position = Vector2(-140, 75)
+
 [node name="ActorsLayer" type="Node2D" parent="." groups=["actors_layer"]]
 script = ExtResource("11_2e3jx")
 
@@ -1204,3 +1227,10 @@ position = Vector2(-138, 49)
 
 [node name="CampfireDirector" type="Node" parent="." groups=["CampfireDirector"]]
 script = ExtResource("20_6xmn6")
+
+[node name="CourtyardCampfireDirector" type="Node2D" parent="."]
+script = ExtResource("22_k55of")
+yilisi_scene = ExtResource("3_6ytsc")
+pre_route_root_path = NodePath("../Route/yilisi_campfire1")
+main_route_root_path = NodePath("../Route/yilisi_cam[fire2")
+bonfire_path = NodePath("../ActorsAndProps/Bonfire")

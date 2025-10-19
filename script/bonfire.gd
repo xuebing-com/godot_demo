@@ -23,6 +23,9 @@ func _ready() -> void:
 	_resolve_glow_by_group()
 	# 测试期：不自动点燃，保持木堆状态等待导演调用 ignite()
 	# （如果想临时自测，可手动在这里调用 ignite() 然后回退）
+	# ✅ 防止光圈初始就亮
+	if glow_node:
+		glow_node.visible = false
 
 # ==== 对外接口：供导演/伊莉丝对话结束后调用 ====
 func ignite() -> void:
