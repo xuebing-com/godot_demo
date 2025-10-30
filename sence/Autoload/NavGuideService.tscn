@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3 uid="uid://dv272k4bp87av"]
+
+[ext_resource type="Script" path="res://script/Autoload/NavGuideService.gd" id="1_72h0h"]
+[ext_resource type="PackedScene" uid="uid://dsgg5d65ynu06" path="res://sence/nav_arrow.tscn" id="2_so8k7"]
+[ext_resource type="PackedScene" uid="uid://c2gnys3kvl73y" path="res://sence/target_beacon.tscn" id="3_pekj1"]
+[ext_resource type="PackedScene" uid="uid://bhgfbr3pqysdb" path="res://sence/UIRoot.tscn" id="4_o2hu7"]
+
+[node name="NavGuideService" type="Node"]
+script = ExtResource("1_72h0h")
+arrow_scene = ExtResource("2_so8k7")
+anchor_scene = ExtResource("3_pekj1")
+ui_layer_path = NodePath("UIRoot")
+
+[node name="UIRoot" parent="." instance=ExtResource("4_o2hu7")]

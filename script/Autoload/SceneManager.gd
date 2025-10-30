@@ -14,7 +14,7 @@ var kaliao: Node = null
 #神秘人的实例化
 var mysteryman: Node2D = null  # 与 Global.mysteryman 对齐
 
-signal player_ready
+signal player_ready(player: Node)
 
 func _ready():
 	if get_tree().current_scene.name != "Main" and not OS.has_feature("editor"):
@@ -83,7 +83,7 @@ func load_scene(path: String, spawn_id: String, _is_exit: bool, _is_initial: boo
 
 	# 添加玩家到新场景
 	current_scene.add_child(player)
-	emit_signal("player_ready")
+	emit_signal("player_ready", player)
 	print("【SceneManager】玩家已添加到新场景，位置：", player.global_position)
 
 	# 设置玩家位置

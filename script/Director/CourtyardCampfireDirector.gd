@@ -22,6 +22,8 @@ var _dialogue_started := false        # 防重复触发对白
 
 var _face_lock_active := false  # 玩家是否在持续面向伊莉丝
 
+var _campfire_segment_completed := false
+
 # ====== 内部状态 ======
 var lit_set := {}                              # 已点燃的玩家篝火（任意两堆触发伊莉丝）
 var _yilisi: CharacterBody2D = null            # 实例化后的伊莉丝
@@ -191,6 +193,40 @@ func _on_yilisi_reached(idx: int) -> void:
 
 		# 允许未点燃的玩家篝火恢复交互（如果你有锁过 Area2D）
 		_restore_player_campfires_interact()
+		
+		# 在你 ignite_index 分支末尾回写 SM 之前：
+		if _campfire_segment_completed:
+			return
+		_campfire_segment_completed = true
+
+		var _sm = null
+		if Engine.has_singleton("StoryManager"):
+			_sm = StoryManager
+		else:
+			_sm = get_node_or_null("/root/StoryManager")
+
+		if _sm:
+			if _sm.has_method("complete"):
+				_sm.complete("courtyard_campfire_scene")
+			elif _sm.has_signal("segment_done"):
+				_sm.emit_signal("segment_done", "courtyard_campfire_scene")
+		
+		# —— 回写：篝火段完成（让 SM 的前置通过）——
+	var sm = null
+	if Engine.has_singleton("StoryManager"):
+		sm = StoryManager
+	else:
+		sm = get_node_or_null("/root/StoryManager")
+
+	if sm:
+		if sm.has_method("complete"):
+			sm.complete("courtyard_campfire_scene")   # 触发 on_complete：set_flags + emit_signals
+		elif sm.has_signal("segment_done"):
+			sm.emit_signal("segment_done", "courtyard_campfire_scene")  # 兼容旧实现
+		else:
+			print("【CourtyardCampfireDirector】无法回写：SM 无 complete/segment_done")
+	else:
+		print("【CourtyardCampfireDirector】未找到 StoryManager 节点")
 			
 func _on_inline_dialogue_ended() -> void:
 	# 若你未来需要再次触发这段对白，可把 _dialogue_started 复位

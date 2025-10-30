@@ -19,6 +19,9 @@ func _ready() -> void:
 	# 初始：只显示木堆
 	fire_sprite.visible = false
 	wood_lit.visible = false
+	
+	add_to_group("AllCampfire")
+	add_to_group("IlisiCampfire") 
 
 	_resolve_glow_by_group()
 	# 测试期：不自动点燃，保持木堆状态等待导演调用 ignite()

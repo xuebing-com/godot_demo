@@ -36,6 +36,7 @@ BalloonBinder="*res://script/Autoload/BalloonBinder.gd"
 Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"
 ActorsLayer="*res://script/Autoload/ActorsLayer.gd"
 DebugRunner="*res://sence/DebugRunner.tscn"
+NavGuideService="*res://sence/Autoload/NavGuideService.tscn"
 
 [dialogic]
 
@@ -56,6 +57,7 @@ directories/dch_directory={
 "？": "res://dialogic/character/伪角色.dch"
 }
 directories/dtl_directory={
+"courtyard_meet": "res://dialogic/timeline/courtyard_meet.dtl",
 "crow_letter": "res://dialogic/timeline/crow_letter.dtl",
 "father_talk1": "res://dialogic/timeline/father_talk1.dtl",
 "father_talk2": "res://dialogic/timeline/father_talk2.dtl",
@@ -73,8 +75,7 @@ directories/dtl_directory={
 "伊莉丝帮你": "res://dialogic/timeline/伊莉丝帮你.dtl",
 "内庭骑马归来": "res://dialogic/timeline/内庭骑马归来.dtl",
 "发现尸体": "res://dialogic/timeline/发现尸体.dtl",
-"大厅多人对话": "res://dialogic/timeline/大厅多人对话.dtl",
-"宴会前奏": "res://dialogic/timeline/宴会前奏.dtl"
+"大厅多人对话": "res://dialogic/timeline/大厅多人对话.dtl"
 }
 layout/style_list=["res://dialogic/样式/balloon.tres"]
 layout/default_style="res://dialogic/样式/balloon.tres"

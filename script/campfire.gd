@@ -28,13 +28,17 @@ func is_lit() -> bool: return _lit
 @onready var glow_node: Sprite2D = null
 
 func _ready() -> void:
-	print("[Campfire] ready -> ", get_path(), " id=", campfire_id)
+	print("【Campfire】 ready -> ", get_path(), " id=", campfire_id)
 
 	# 显示初始化
 	fire_sprite.visible = false
 	wood_lit.visible = false
 	hint_label.visible = false
 	hint_label.text = hint_text
+	
+	# ✅ 统一大组：用于导演扫描
+	add_to_group("AllCampfire")
+	add_to_group("PlayerCampfire")
 
 	# === 解析光圈：组内精确名优先；否则选最近 ===
 	_resolve_glow_by_group()

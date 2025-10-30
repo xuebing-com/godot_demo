@@ -6,16 +6,21 @@ signal segment_completed(id: String)
 # StoryManager.gd（顶层/Autoload）
 signal segment_done(id: String)   # 任意段落完成都会发这个
 
-var flags := {}               # 剧情旗标
+signal campfires_all_lit     # 四堆篝火都点亮（玩家3+伊莉丝1）→ 由导演 emit
+
+var flags := {}               # 剧情旗标：某些条件是否已成立（true/false）
 var completed := {}           # 已完成段
-var busy: bool = false        # 全局剧情锁
+var busy: bool = false        # 全局剧情锁：同一时刻只跑一段，避免并行动画打架
 var segments := {}            # 段配置表 {id: dict}
 
 func _ready():
 	print("【StoryManager】ready")
-	# 注册两段剧情
+	# 把“自己发的内部信号”接回 on_signal，才能走 triggers: [{type: "signal"}]
+	if not is_connected("campfires_all_lit", Callable(self, "_on_campfires_all_lit")):
+		connect("campfires_all_lit", Callable(self, "_on_campfires_all_lit"))
+	#以下是每段演出
 	register_segments([
-	# ① 三人对话
+	# ① 三人对话（维持原状）
 	{
 		"id": "three_dialogic",
 		"triggers": [{"type":"scene_loaded", "scene":"res://sence/countryard.tscn"}],
@@ -28,7 +33,7 @@ func _ready():
 		"once": true
 	},
 
-	# ② 艾伯特 & 士兵（静止几秒）
+	# ② 艾伯特 & 士兵（维持原状）
 	{
 		"id": "courtyard_cameo_albert",
 		"triggers": [{"type":"signal", "name":"three_dialogic_done"}],
@@ -41,7 +46,7 @@ func _ready():
 		"once": true
 	},
 
-	# ③ 奥莉 & 修女（按路点走）
+	# ③ 奥莉 & 修女（维持原状）
 	{
 		"id": "courtyard_cameo_oli",
 		"triggers": [{"type":"signal", "name":"courtyard_cameo_albert_done"}],
@@ -54,39 +59,63 @@ func _ready():
 		"once": true
 	},
 
-	# ④ 卡里奥命令取酒（**只**等待 ③ 完成）
+	# ④ 篝火演出（改为紧接奥莉之后触发；原来用于F6测试的段现在用于正式流程）
+	{
+		"id": "courtyard_campfire_scene",
+		"triggers": [{"type":"signal", "name":"courtyard_cameo_oli_done"}],
+		"prereq":   [{"flag":"courtyard_cameo_oli_done"}, {"flag_not":"courtyard_campfire_scene_done"}],
+		"start":    {"type":"director_by_group", "group":"CampfireDirector", "method":"start"},
+		"on_complete": {
+			"set_flags": ["courtyard_campfire_scene_done"],
+			"emit_signals": ["courtyard_campfire_scene_done"]
+		},
+		"once": true
+	},
+
+	# ⑤ 多人汇合（我们这段新导演，包含：2s后出现箭头+终点信标→玩家到点→后续S2…S5）
+	#    触发方式：等到四堆都点亮时，由导演 emit StoryManager.campfires_all_lit
+	{
+		"id": "courtyard_meetup",
+		"triggers": [{"type":"signal", "name":"campfires_all_lit"}],
+		"prereq": [
+			{"flag":"courtyard_campfire_scene_done"},     # 保证在“篝火演出”之后
+			{"flag_not":"courtyard_meetup_done"}
+		],
+		"start":    {"type":"director_by_group", "group":"CourtyardMeetupDirector", "method":"start"},
+		"on_complete": {
+			"set_flags":   ["courtyard_meetup_done"],
+			"emit_signals":["courtyard_meetup_done"]
+		},
+		"once": true
+	},
+
+	# ⑥ 卡里奥命令取酒（改为等“多人汇合”完成后再触发）
 	{
 		"id": "kaliao_order_wine",
-		"triggers": [{"type":"signal", "name":"courtyard_cameo_oli_done"}],
-		"prereq":   [{"flag":"courtyard_cameo_oli_done"}, {"flag_not":"kaliao_order_wine_done"}],
+		"triggers": [{"type":"signal", "name":"courtyard_meetup_done"}],
+		"prereq":   [{"flag":"courtyard_meetup_done"}, {"flag_not":"kaliao_order_wine_done"}],
 		"start":    {"type":"call_global", "target":"kaliao", "method":"try_start_order_wine"},
 		"on_complete": {
 			"set_flags": ["kaliao_order_wine_done"]
 		},
 		"once": true
-	},
-	{
-	"id": "courtyard_campfire_scene",              # ← 这就是 F6 要用的 segment_id
-	"triggers": [],                                # 调试时 F6 直接启动，不用触发器
-	"prereq":   [],                                # 没有前置
-	"start":    {"type":"director_by_group", "group":"CampfireDirector", "method":"start"},
-	"on_complete": {
-		"set_flags": ["courtyard_campfire_scene_done"],
-		"emit_signals": ["courtyard_campfire_scene_done"]
-	},
-	"once": false                                  # 调试期可以反复启动；正式可设 true
 	}
 ])
+
 
 # 注册剧情段
 func register_segments(list: Array) -> void:
 	for seg in list:
 		segments[seg["id"]] = seg
 
+#小转发函数？		
+func _on_campfires_all_lit() -> void:
+	print("【StoryManager】(self) caught signal: campfires_all_lit")
+	on_signal("campfires_all_lit")
+
 # 外部入口：场景加载
 func on_scene_loaded(path: String) -> void:
 	print("【StoryManager】on_scene_loaded:", path)
-	print("【StoryManager】 on_scene_loaded:", path)
 	for seg in segments.values():
 		for t in seg["triggers"]:
 			if t.get("type") == "scene_loaded" and t.get("scene") == path:
@@ -95,63 +124,129 @@ func on_scene_loaded(path: String) -> void:
 
 # 外部入口：剧情信号
 func on_signal(_name: String) -> void:
+	print("【StoryManager】on_signal ->", _name)
 	for seg in segments.values():
 		for t in seg["triggers"]:
 			if t.get("type") == "signal" and t.get("name") == _name:
 				_try_start(seg)
 
-# 尝试启动一段剧情
-func _try_start(seg: Dictionary) -> void:
-	if busy: return
+# 尝试启动一段剧情（内部用）
+func _try_start(seg: Dictionary) -> bool:
+	if busy:
+		return false
 	if seg.get("once", false) and completed.has(seg["id"]):
-		return
+		return false
+
+	# 前置校验（flag / flag_not）
 	for p in seg.get("prereq", []):
 		if p.has("flag") and not flags.get(p["flag"], false):
-			return
+			return false
 		if p.has("flag_not") and flags.get(p["flag_not"], false):
-			return
+			return false
+
 	_start_segment(seg)
+	return true
+	
+# 对外：按 id 触发一次“尝试启动”
+func try_start(id: String) -> bool:
+	var seg = segments.get(id)
+	if seg == null:
+		push_warning("[StoryManager] try_start: unknown id '" + id + "'")
+		return false
+	var ok := _try_start(seg)
+	if ok:
+		print("[StoryManager] try_start OK:", id)
+	else:
+		print("[StoryManager] try_start blocked:", id, " (busy/prereq/once)")
+	return ok
+
+# 记录每个段的重试次数
+var _retry_count := {}    # { seg_id: int }
 
 func _start_segment(seg: Dictionary) -> void:
-	busy = true
-	emit_signal("segment_started", seg["id"])
-	print("【StoryManager】 开始段:", seg["id"], " start=", seg["start"])
+	var seg_id := String(seg["id"])
 	var start = seg["start"]
+
 	match start["type"]:
 		"director_by_group":
-			var arr = get_tree().get_nodes_in_group(start["group"])
-			print("【StoryManager】 找导演组", start["group"], " 数量=", arr.size())
+			var group := String(start["group"])
+			var method := String(start["method"])
+
+			var arr := get_tree().get_nodes_in_group(group)
+			print("【StoryManager】 找导演组", group, " 数量=", arr.size())
+
 			if arr.size() > 0:
-				arr[0].call(start["method"])
+				_retry_count.erase(seg_id)#命中就清理计数
+				# 真正找到导演 → 此时才置 busy=true，并调用
+				busy = true
+				emit_signal("segment_started", seg_id)
+				print("【StoryManager】 开始段:", seg_id, " start=", start)
+				arr[0].call_deferred(method)   # 用 deferred，避免同帧栈嵌套
+				return
+
+			# 找不到：做延迟重试（最多 5 次）
+			var cnt := int(_retry_count.get(seg_id, 0))
+			if cnt < 5:
+				_retry_count[seg_id] = cnt + 1
+				print("【StoryManager】导演组未就绪，%.1fs 后重试(%d/5): %s" % [0.1, cnt+1, seg_id])
+				_retry_start_by_group(seg_id, 0.1)
 			else:
-				push_error("[SM] 没找到导演组："+start["group"])
-				busy = false
+				push_error("[SM] director_by_group: group '%s' not found after 5 retries for seg '%s'." % [group, seg_id])
+				_retry_count.erase(seg_id)
+			# 注意：未真正启动前不置 busy，保持可响应其它段
+			return
+
 		"call_global":
 			var prop: StringName = start["target"]
-			var tgt: Object = Global.get(prop)   # 显式类型
-
+			var tgt: Object = Global.get(prop)
 			if tgt != null:
 				var method := String(start["method"])
 				if tgt.has_method(method):
+					busy = true
+					emit_signal("segment_started", seg_id)
+					print("【StoryManager】 开始段:", seg_id, " start=", start)
 					print("【StoryManager】call_global ->", prop, ".", method)
 					tgt.call(method)
 				else:
 					push_error("[SM] Global.%s 没有方法 %s" % [String(prop), method])
-					busy = false
 			else:
 				push_error("[SM] Global.%s 为 null 或不存在" % String(prop))
-				busy = false
+				
+func _retry_start_by_group(seg_id: String, delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	var seg = segments.get(seg_id)
+	if seg == null:
+		return  # 段已被删除
+
+	var start = seg["start"]
+	var group := String(start["group"])
+	var method := String(start["method"])
+
+	var arr := get_tree().get_nodes_in_group(group)
+	print("【StoryManager】(retry) 找导演组", group, " 数量=", arr.size())
+
+	if arr.size() > 0:
+		# 命中 → 置 busy 并启动，清空重试计数
+		busy = true
+		emit_signal("segment_started", seg_id)
+		print("【StoryManager】(retry) 开始段:", seg_id)
+		arr[0].call_deferred(method)
+		_retry_count.erase(seg_id)
+	else:
+		# 继续累积，超限由 _start_segment 首次调用时判断
+		var cnt := int(_retry_count.get(seg_id, 0))
+		if cnt < 5:
+			_retry_count[seg_id] = cnt + 1
+			print("【StoryManager】导演组仍未就绪，%.1fs 后再试(%d/5): %s" % [0.1, cnt+1, seg_id])
+			_retry_start_by_group(seg_id, 0.1)
+		else:
+			push_error("[SM] director_by_group: group '%s' not found after 5 retries for seg '%s'." % [group, seg_id])
+			_retry_count.erase(seg_id)
 
 func complete(id: String) -> void:
-	# 1) 置 flag（你已有）
-	# 2) 执行 on_complete 的 set_flags / 其它操作（你已有）
-	# 3) 统一发通用信号
-	emit_signal("segment_done", id)
-
-	# 如果你仍想支持 JSON 里的 per-segment emit_signals，可以保留那套；
-	# 但 Godot 要求这些信号必须事先声明，这里就不再依赖它了。
 	var seg = segments.get(id, null)
-	if not seg: return
+	if not seg:
+		return
 
 	completed[id] = true
 
@@ -159,14 +254,16 @@ func complete(id: String) -> void:
 	for f in seg.get("on_complete", {}).get("set_flags", []):
 		flags[f] = true
 
-	# ✅ 先解锁
+	# ✅ 解锁
 	busy = false
 
-	# 再异步触发后续段（避免被 busy 拦截 & 避免同帧递归）
+	# 再发通用完成信号（此时 flags 已就位）
+	emit_signal("segment_done", id)
+
+	# 异步触发后续段（避免同帧递归/被 busy 拦）
 	for s in seg.get("on_complete", {}).get("emit_signals", []):
 		print("【StoryManager】complete:", id, " emit ->", s)
 		call_deferred("on_signal", s)
-		# 也可以：await get_tree().process_frame; on_signal(s)
 
 	emit_signal("segment_completed", id)
 
