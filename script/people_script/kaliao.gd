@@ -36,6 +36,7 @@ func _ready():
 	add_to_group("kaliao_in_scene")  # 用于内庭时“删除在场卡里奥”的清理
 	add_to_group("dialogue_npc")     # 多人对话组
 	add_to_group("kaliao")           # 【新增】让导演/Story 用组找到你
+	add_to_group("courtyardmeet_kaliao")#这里是给内庭多人汇合演出用的
 
 	DialogueManager.register_character(character_name, marker)
 	print("【kaliao】✅ 注册角色：", character_name, marker)
@@ -164,6 +165,9 @@ func _walk_route(_delta: float) -> bool:
 	# 到达当前路点 → 切到下一个
 	if to.length() <= arrive_eps:
 		route_index += 1
+		#if route_index == 2:  # 假设路点2是触发对白的地方
+			#print("【kaliao】到达路点2，准备触发对话")
+			#set_state(NPCState.KaliaoState.WALK_AND_TALK)  # 立即触发对话，同时继续走
 		if route_index >= route_points.size():
 			velocity = Vector2.ZERO
 			return true
@@ -235,7 +239,7 @@ func _physics_process(_delta: float) -> void:
 		NPCState.KaliaoState.IDLE:
 			velocity = Vector2.ZERO
 
-		# ✅ 新增：按固定路线行走（给三人导演用）
+		# ✅ 按固定路线行走（给三人导演用）
 		NPCState.KaliaoState.WALK_ROUTE:
 			var finished := _walk_route(_delta)
 			if finished:
@@ -248,6 +252,12 @@ func _physics_process(_delta: float) -> void:
 			if finished and not _waiting_first_line_end:
 				set_state(NPCState.KaliaoState.TRIGGER_DIALOG)
 
+		# 新增的“边走边说”状态
+		NPCState.KaliaoState.WALK_AND_TALK:
+			var finished := _walk_route(_delta)
+			if finished and not _waiting_first_line_end:
+				set_state(NPCState.KaliaoState.TRIGGER_DIALOG)
+						
 		NPCState.KaliaoState.TRIGGER_DIALOG:
 			velocity = Vector2.ZERO
 			sprite.stop()

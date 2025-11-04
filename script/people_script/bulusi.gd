@@ -13,7 +13,8 @@ var _last_face_dir := Vector2.DOWN
 @onready var _sprite: AnimatedSprite2D = $AnimatedSprite2D
 
 func _ready():
-	add_to_group("dialogue_npc")
+	add_to_group("dialogue_npc")#这里是给大厅争论用的
+	add_to_group("courtyardmeet_bulusi")#这里是给内庭多人汇合演出用的
 	var marker = $Marker2D
 	DialogueManager.register_character(character_name.strip_edges(), marker)
 	print("✅ 注册角色：", character_name, marker)

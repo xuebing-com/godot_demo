@@ -25,6 +25,8 @@ extends Node2D
 @export var route_bruce_root_path:   NodePath     # 指向 RouteMeet_bulusi
 @export var route_albert2_root_path: NodePath     # 指向 RouteMeet_aibote2（第二段）
 
+@export var kaliao_walk_state: int = -1
+
 # 对话参数
 @export var kaliao_talk_trigger_index: int = 2
 @export var dialog_timeline_path: String = "res://dialogic/timeline/courtyard_meet.dtl"
@@ -37,10 +39,7 @@ extends Node2D
 @export var seg_group_bruce:  StringName = &"courtyardmeet_bulusi"
 @export var seg_group_albert: StringName = &"courtyardmeet_aibote"
 
-# 兼容旧组（如果你的演员长期有这些组）
-@export var legacy_group_kaliao: StringName = &"actor_kaliao"
-@export var legacy_group_bruce:  StringName = &"actor_bruce"
-@export var legacy_group_albert: StringName = &"actor_albert"
+@export var actors_layer_group: StringName = &"ActorsLayer"  # 场景内承载所有演员的层，带这个组
 
 # ====== 内部状态（原有） ======
 var _player_lit_ids := {}         # 玩家侧已点亮集合（去重）
@@ -159,6 +158,9 @@ func start() -> void:
 # ========== 到达触发 S2 ==========
 func _on_marker_reached(_target: Node) -> void:
 	print("【CourtyardMeetupDirector】 玩家已到达锚点，准备进入 S2（汇合入场）")
+	
+	# ✅ 让出物理帧，下一帧再做 reparent/实例化/连信号（避免 flushing queries 错误）
+	await get_tree().process_frame
 
 	# S2.1 禁用玩家移动
 	var p := _get_player()
@@ -183,7 +185,7 @@ func _on_marker_reached(_target: Node) -> void:
 	_connect_actor_signals()
 
 	# S2.4 启动路线
-	_start_actor_route(_kaliao, _route_kaliao_root)
+	_start_kaliao_route(_route_kaliao_root)
 	_start_actor_route(_bruce,  _route_bruce_root)
 	_start_actor_route(_albert, _route_albert2_root)
 
@@ -192,6 +194,7 @@ func _connect_actor_signals() -> void:
 	if _kaliao:
 		if _kaliao.has_signal("route_reached") and not _kaliao.is_connected("route_reached", Callable(self, "_on_kaliao_reached")):
 			_kaliao.connect("route_reached", Callable(self, "_on_kaliao_reached"))
+		print("【CourtyardMeetupDirector】信号 'route_reached' 已成功连接到 _on_kaliao_reached")
 		if _kaliao.has_signal("route_finished") and not _kaliao.is_connected("route_finished", Callable(self, "_on_kaliao_finished")):
 			_kaliao.connect("route_finished", Callable(self, "_on_kaliao_finished"))
 
@@ -206,11 +209,51 @@ func _connect_actor_signals() -> void:
 	if not Dialogic.timeline_ended.is_connected(_on_dialog_ended):
 		Dialogic.timeline_ended.connect(_on_dialog_ended)
 
+# 在 _on_kaliao_reached() 中切换状态
 func _on_kaliao_reached(idx: int) -> void:
-	# 卡里奥到“路点2”触发对白（不中断三人行走）
+	print("【CourtyardMeetupDirector】到达路点：", idx)  # 调试输出
 	if idx == kaliao_talk_trigger_index and not _dialog_started:
 		_dialog_started = true
+		# 切换状态到 TRIGGER_DIALOG
+		if _kaliao.has_method("set_state") and _has_kaliao_state("TRIGGER_DIALOG"):
+			print("【CourtyardMeetupDirector】切换状态到 TRIGGER_DIALOG")  # 调试输出
+			_kaliao.set_state(NPCState.KaliaoState.WALK_AND_TALK)  # 使用全局的 set_state
 		_start_dialog()
+
+# 启对白（单次 + 气泡）
+# 在演出脚本中，确保卡里奥的状态是正确的
+func _start_dialog() -> void:
+	# 设置对话时间线
+	var timeline_path := "res://dialogic/timeline/courtyard_meet.dtl"
+
+	if _kaliao.has_method("set_dialog_timeline"):
+		_kaliao.set_dialog_timeline(timeline_path)
+	elif "dialog_timeline" in _kaliao:
+		_kaliao.dialog_timeline = timeline_path
+
+	# 启动 Dialogic
+	var tl_res := load(timeline_path)
+	if tl_res == null:
+		push_error("❌ 时间线资源丢失: " + timeline_path)
+		return
+
+	var layout := Dialogic.start(tl_res)
+	if layout == null:
+		push_error("❌ Dialogic.start() 返回 null")
+		return
+
+	# 自动绑定所有带有 DialogAnchor.gd 的角色
+	BalloonBinder.bind_all(layout)
+
+	# 等待对话结束
+	await Dialogic.timeline_ended
+
+	# 对话结束后，切换回 IDLE 状态
+	if _kaliao.has_method("set_state"):
+		_kaliao.set_state(NPCState.KaliaoState.IDLE)  # 或者切换回你期望的状态
+
+	_dialog_done = true
+	_maybe_complete()
 
 func _on_kaliao_finished() -> void:
 	_done_kaliao = true
@@ -230,26 +273,6 @@ func _on_albert_finished() -> void:
 func _on_dialog_ended(_maybe_name: Variant = null) -> void:
 	_dialog_done = true
 	_maybe_complete()
-
-# ========== 启对白（单次 + 气泡） ==========
-func _start_dialog() -> void:
-	var layout: Node = null
-	if Engine.has_singleton("DialogicGuard") and DialogicGuard.has_method("start_once_and_get_layout"):
-		layout = DialogicGuard.start_once_and_get_layout(dialog_timeline_path)
-	else:
-		var tl_res := load(dialog_timeline_path)
-		if tl_res:
-			layout = Dialogic.start(tl_res)
-
-	if layout == null:
-		push_warning("[CourtyardMeetupDirector] Dialogic 启动失败: " + dialog_timeline_path)
-		_dialog_started = false
-		return
-
-	if Engine.has_singleton("BalloonBinder"):
-		BalloonBinder.bind_all(layout)
-
-	print("【CourtyardMeetupDirector】 dialog started -> ", dialog_timeline_path)
 
 # ========== 完成判定 & 收尾 ==========
 func _maybe_complete() -> void:
@@ -271,32 +294,46 @@ func _maybe_complete() -> void:
 			sm.emit_signal("segment_done", "courtyard_meetup")
 
 # ========== 工具 ==========
-# ========== 工具：实例化或取现有演员 ==========
+# ========== 工具：定位 ActorsLayer（优先 Global，其次按组，最后兜底当前场景） ==========
 func _actors_layer() -> Node:
+	# 1) Global 优先（如果你有 Global.get_actors_layer）
 	if Engine.has_singleton("Global") and Global.has_method("get_actors_layer"):
-		var layer := Global.get_actors_layer()
-		return layer if layer != null else get_tree().current_scene
+		var lyr := Global.get_actors_layer()
+		if lyr != null:
+			return lyr
+	# 2) 按组找（你说本场景已经给 ActorsLayer 节点打过组）
+	var arr := get_tree().get_nodes_in_group(actors_layer_group)
+	if arr.size() > 0:
+		return arr[0]
+	# 3) 兜底当前场景
 	return get_tree().current_scene
 
+# ========== 工具：实例化或取现有演员；若已在场但父节点不是 ActorsLayer，则 deferred 重挂载 ==========
 func _ensure_once_in_group(group_name: String, scene: PackedScene, node_name: String) -> Node2D:
+	# 先找在场的
 	var arr := get_tree().get_nodes_in_group(group_name)
 	if arr.size() > 0:
 		var n := arr[0] as Node2D
 		var layer := _actors_layer()
 		if n.get_parent() != layer:
-			n.get_parent().remove_child(n)
-			layer.add_child(n)
+			# ✅ 用 deferred 重挂载，避免物理帧改树导致的 flushing queries 报错
+			var oldp := n.get_parent()
+			if oldp:
+				oldp.call_deferred("remove_child", n)
+			layer.call_deferred("add_child", n)
 		return n
 
+	# 没有就实例化并加入组 + ActorsLayer
 	if scene == null:
 		push_error("未指定 PackedScene：" + group_name)
 		return null
-
 	var inst := scene.instantiate() as Node2D
 	inst.name = node_name
 	inst.add_to_group(group_name)
-	_actors_layer().add_child(inst)
+	_actors_layer().add_child(inst)  # 实例化一般不在物理回调里，直接加即可
 	return inst
+
+# ========== 启动路线（通用） ==========
 func _start_actor_route(actor: Node, route_root: Node2D) -> void:
 	if actor == null or route_root == null:
 		push_warning("[CourtyardMeetupDirector] route start skipped (actor/route null)")
@@ -305,7 +342,30 @@ func _start_actor_route(actor: Node, route_root: Node2D) -> void:
 		actor.start_route_from_root(route_root)
 	if actor.has_method("start_full_route"):
 		actor.start_full_route()
+		
+# 启动路线（卡里奥专用 Shim）
+func _start_kaliao_route(route_root: Node2D) -> void:
+	print("【CourtyardMeetupDirector】路径节点:", route_root)
+	if _kaliao == null or route_root == null:
+		print("【CourtyardMeetupDirector】路径节点为空，无法启动路径")
+		return
+	# 用他自己的入口：_start_route(NodePath)
+	if _kaliao.has_method("_start_route"):
+		var ok = _kaliao._start_route(route_root.get_path())
+		print("【CourtyardMeetupDirector】_start_route ok:", ok)  # 打印调试信息
+		# 可选：需要时切状态机（Inspector 里填 kaliao_walk_state）
+		if ok and kaliao_walk_state >= 0 and _kaliao.has_method("set_state"):
+			print("【CourtyardMeetupDirector】正在切换状态到 WALK_ROUTE")
+			# 切换卡里奥的状态机
+			_kaliao.set_state(NPCState.KaliaoState.WALK_ROUTE)  # 正确使用枚举
+	else:
+		print("【CourtyardMeetupDirector】状态切换失败，状态为：", kaliao_walk_state)
+		_start_actor_route(_kaliao, route_root)
+		
+func _has_kaliao_state(_name: String) -> bool:
+	return true
 
+# ========== 其它小工具 ==========
 func _play_idle(actor: Node) -> void:
 	if actor == null:
 		return

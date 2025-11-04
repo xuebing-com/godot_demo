@@ -1160,10 +1160,10 @@ position = Vector2(59, 232)
 [node name="RouteMeet_bulusi" type="Node2D" parent="Route"]
 
 [node name="1" type="Node2D" parent="Route/RouteMeet_bulusi"]
-position = Vector2(128, 385)
+position = Vector2(92, 385)
 
 [node name="2" type="Node2D" parent="Route/RouteMeet_bulusi"]
-position = Vector2(92, 233)
+position = Vector2(92, 213)
 
 [node name="RouteMeet_aibote" type="Node2D" parent="Route"]
 
@@ -1176,7 +1176,7 @@ position = Vector2(306, 331)
 position = Vector2(92, 331)
 
 [node name="2" type="Node2D" parent="Route/RouteMeet_aibote2"]
-position = Vector2(92, 213)
+position = Vector2(92, 243)
 
 [node name="ActorsLayer" type="Node2D" parent="." groups=["actors_layer"]]
 script = ExtResource("11_2e3jx")
@@ -1278,6 +1278,7 @@ albert_scene = ExtResource("15_blgg4")
 route_kaliao_root_path = NodePath("../Route/RouteMeet_kaliao")
 route_bruce_root_path = NodePath("../Route/RouteMeet_bulusi")
 route_albert2_root_path = NodePath("../Route/RouteMeet_aibote2")
+kaliao_walk_state = 3
 
 [node name="meetpos" type="Marker2D" parent="."]
 position = Vector2(33, 213)
