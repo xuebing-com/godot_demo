@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3 uid="uid://dftdgqja5ffh1"]
+[gd_scene load_steps=29 format=3 uid="uid://dftdgqja5ffh1"]
 
 [ext_resource type="Texture2D" uid="uid://dyf04ypwfc3bj" path="res://resource/countryard formal.png" id="1_cjxho"]
 [ext_resource type="Script" path="res://script/countryard.gd" id="1_u4juh"]
@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://script/Director/CourtyardCampfireDirector.gd" id="22_k55of"]
 [ext_resource type="Script" path="res://script/Director/CourtyardMeetupDirector.gd" id="23_wkxnu"]
 [ext_resource type="PackedScene" uid="uid://o2seofax7nla" path="res://sence/people sence/kaliao.tscn" id="24_jh47q"]
+[ext_resource type="PackedScene" uid="uid://dw242730607nc" path="res://sence/people sence/father.tscn" id="25_a87jo"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n3qo7"]
 texture = ExtResource("1_v4xqi")
@@ -1149,7 +1150,7 @@ position = Vector2(-140, 75)
 [node name="RouteMeet_kaliao" type="Node2D" parent="Route"]
 
 [node name="1" type="Node2D" parent="Route/RouteMeet_kaliao"]
-position = Vector2(59, 359)
+position = Vector2(92, 359)
 
 [node name="2" type="Node2D" parent="Route/RouteMeet_kaliao"]
 position = Vector2(59, 251)
@@ -1163,7 +1164,7 @@ position = Vector2(59, 232)
 position = Vector2(92, 385)
 
 [node name="2" type="Node2D" parent="Route/RouteMeet_bulusi"]
-position = Vector2(92, 213)
+position = Vector2(92, 246)
 
 [node name="RouteMeet_aibote" type="Node2D" parent="Route"]
 
@@ -1176,7 +1177,7 @@ position = Vector2(306, 331)
 position = Vector2(92, 331)
 
 [node name="2" type="Node2D" parent="Route/RouteMeet_aibote2"]
-position = Vector2(92, 243)
+position = Vector2(92, 213)
 
 [node name="ActorsLayer" type="Node2D" parent="." groups=["actors_layer"]]
 script = ExtResource("11_2e3jx")
@@ -1275,10 +1276,16 @@ marker_path = NodePath("../meetpos")
 kaliao_scene = ExtResource("24_jh47q")
 bruce_scene = ExtResource("2_tx448")
 albert_scene = ExtResource("15_blgg4")
+father_scene = ExtResource("25_a87jo")
+father_spawn_path = NodePath("../FatherSpawn")
 route_kaliao_root_path = NodePath("../Route/RouteMeet_kaliao")
 route_bruce_root_path = NodePath("../Route/RouteMeet_bulusi")
+route_albert1_root_path = NodePath("../Route/RouteMeet_aibote")
 route_albert2_root_path = NodePath("../Route/RouteMeet_aibote2")
 kaliao_walk_state = 3
 
 [node name="meetpos" type="Marker2D" parent="."]
 position = Vector2(33, 213)
+
+[node name="FatherSpawn" type="Marker2D" parent="."]
+position = Vector2(69, 26)

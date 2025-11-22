@@ -1,12 +1,28 @@
-[gd_scene load_steps=5 format=3 uid="uid://dw242730607nc"]
+[gd_scene load_steps=8 format=3 uid="uid://dw242730607nc"]
 
 [ext_resource type="Texture2D" uid="uid://bffsim1rpo3ue" path="res://resource/people sprites/father.png" id="1_apm2q"]
 [ext_resource type="PackedScene" uid="uid://qhgsm1ri765j" path="res://sence/shadow.tscn" id="2_cdt0w"]
 [ext_resource type="Script" path="res://script/people_script/father.gd" id="2_vfaxh"]
 [ext_resource type="Script" path="res://script/Dialogic/father_DialogAnchor.gd" id="4_1ko86"]
 
-[node name="father" type="Sprite2D"]
-texture = ExtResource("1_apm2q")
+[sub_resource type="AtlasTexture" id="AtlasTexture_sixq4"]
+atlas = ExtResource("1_apm2q")
+region = Rect2(0, 0, 32, 48)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_smhpf"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sixq4")
+}],
+"loop": true,
+"name": &"idle_down",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_8q1bw"]
+
+[node name="father" type="CharacterBody2D"]
 script = ExtResource("2_vfaxh")
 
 [node name="shadow" parent="." instance=ExtResource("2_cdt0w")]
@@ -18,3 +34,14 @@ position = Vector2(0.628006, 22.7374)
 position = Vector2(6, -22)
 script = ExtResource("4_1ko86")
 dch_path = "res://dialogic/character/father.dch"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_smhpf")
+animation = &"idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 3)
+scale = Vector2(0.526814, 0.836618)
+shape = SubResource("CircleShape2D_8q1bw")
+
+[node name="cam_father" type="Marker2D" parent="." groups=["courtyardmeet_father"]]

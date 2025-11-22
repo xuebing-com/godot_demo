@@ -14,10 +14,3 @@ enum KaliaoState {
 	LEAVE_TO_BASEMENT#夺信后离开去地下室
 }
 
-# 当前状态
-var current_state: int = KaliaoState.IDLE
-
-# 全局设置状态的方法
-func set_state(new_state: int) -> void:
-	current_state = new_state
-	print("【kaliao】状态切换为: ", current_state)  # 输出状态切换

@@ -29,6 +29,7 @@ var dialog_timeline := ""
 var _waiting_first_line_end := false          # 只用于“夺信”分段对白
 
 signal route_finished  # 行走完成；三人导演会监听
+signal route_reached(index: int)
 
 func _ready():
 	# 让 NPC 即便树暂停也能跑（Dialogic 若暂停树，你的演出仍然前进）
@@ -164,15 +165,19 @@ func _walk_route(_delta: float) -> bool:
 
 	# 到达当前路点 → 切到下一个
 	if to.length() <= arrive_eps:
+		print("【kaliao】到达路点 ", route_index, "，位置: ", global_position)  # 调试输出
+		# 发出到达当前路点的信号
+		emit_signal("route_reached", route_index)
+		
 		route_index += 1
-		#if route_index == 2:  # 假设路点2是触发对白的地方
-			#print("【kaliao】到达路点2，准备触发对话")
-			#set_state(NPCState.KaliaoState.WALK_AND_TALK)  # 立即触发对话，同时继续走
 		if route_index >= route_points.size():
 			velocity = Vector2.ZERO
+			print("【kaliao】路线完成，所有路点走完")  # 调试输出
 			return true
+		# 更新到下一个目标点
 		target = route_points[route_index]
 		to = target - global_position
+		print("【kaliao】切换到下一个路点 ", route_index)  # 调试输出
 
 	# 移动与动画
 	var dir := to.normalized()
