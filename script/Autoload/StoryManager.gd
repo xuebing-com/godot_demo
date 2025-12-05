@@ -99,7 +99,140 @@ func _ready():
 			"set_flags": ["kaliao_order_wine_done"]
 		},
 		"once": true
-	}
+	},
+	
+		# ⑦ 去厨房取酒 + 尸体
+	{
+		"id": "kitchen_wine_meet",
+		"triggers": [
+			{"type":"scene_loaded", "scene":"res://sence/kitchen.tscn"}
+		],
+		"prereq": [
+			{"flag":"kaliao_order_wine_done"},           # 一定是卡里奥已经下过命令
+			{"flag_not":"kitchen_wine_meet_done"}
+		],
+		"start": {
+			"type": "director_by_group",
+			"group": "KitchenWineDirector",              # 你等会儿在 kitchen 场景里加一个导演节点挂这个 group
+			"method": "start"
+		},
+		"on_complete": {
+			"set_flags": ["kitchen_wine_meet_done"],
+			"emit_signals": ["kitchen_wine_meet_done"]
+		},
+		"once": true
+	},
+
+	# ⑧ 伊莉丝对话 + 大厅多人对话
+	{
+		"id": "yilisi_talk_people",
+		# 玩家驱动：不再使用自动 trigger
+		"triggers": [
+			#{"type":"scene_loaded", "scene":"res://sence/World.tscn"}
+		],
+		"prereq": [
+			{"flag":"kitchen_wine_meet_done"},
+			{"flag_not":"yilisi_talk_people_done"}
+		],
+		"start": {
+			"type":"director_by_group",
+			"group":"YilisiWorldDirector",                 # 新建一个导演脚本统一管“伊莉丝+大厅多人对话”
+			"method":"start"
+		},
+		"on_complete": {
+			"set_flags": ["yilisi_talk_people_done"],
+			"emit_signals": ["yilisi_talk_people_done"]
+		},
+		"once": true
+	},
+#
+	## ⑨ 找到隐藏的信 + 首次收起信 → 卡里奥夺信
+	#{
+		#"id": "find_letter_kaliao_letter",
+		#"triggers": [
+			#{"type":"signal", "name":"yilisi_talk_people_done"}
+		#],
+		#"prereq": [
+			#{"flag":"yilisi_talk_people_done"},
+			#{"flag_not":"find_letter_kaliao_letter_done"}
+		#],
+		#"start": {
+			#"type":"director_by_group",
+			#"group":"LetterDirector",                    # 你可以在 World 里放一个导演节点来整合 InteractableLetter + Kaliao
+			#"method":"start"
+		#},
+		#"on_complete": {
+			#"set_flags": ["find_letter_kaliao_letter_done"],
+			#"emit_signals": ["find_letter_kaliao_letter_done"]
+		#},
+		#"once": true
+	#},
+#
+	## ⑩ 选择操作（只负责拿到“回座位 / 跟随他”的结果）
+	#{
+		#"id": "choice_in_world",
+		#"triggers": [
+			#{"type":"signal", "name":"find_letter_kaliao_letter_done"}
+		#],
+		#"prereq": [
+			#{"flag":"find_letter_kaliao_letter_done"},
+			#{"flag_not":"choice_in_world_done"}
+		#],
+		#"start": {
+			#"type":"director_by_group",
+			#"group":"ChoiceDirector",                    # 可以直接用 World.gd 所在节点挂这个 group
+			#"method":"start_listen_choice"               # 内部就是去接 Dialogic 的 signal_event
+		#},
+		#"on_complete": {
+			#"set_flags": ["choice_in_world_done"]
+			## 注意：具体走哪条路线，我们用 on_signal 自己 emit "choice_return" / "choice_follow"
+		#},
+		#"once": true
+	#},
+#
+	## ⑪ 回座位路线（世界线 A）
+	#{
+		#"id": "choice_return_seat",
+		#"triggers": [
+			#{"type":"signal", "name":"choice_return"}    # 你在 World.gd 里根据选择 emit 这个信号
+		#],
+		#"prereq": [
+			#{"flag":"choice_in_world_done"},
+			#{"flag_not":"choice_return_seat_done"}
+		#],
+		#"start": {
+			#"type":"director_by_group",
+			#"group":"ReturnShowDirector",                # return_show.gd 对应的导演组
+			#"method":"start"
+		#},
+		#"on_complete": {
+			#"set_flags": ["choice_return_seat_done"],
+			#"emit_signals": ["choice_return_seat_done"]
+		#},
+		#"once": true
+	#},
+#
+	## ⑫ 跟随去地下室路线（世界线 B）
+	#{
+		#"id": "choice_follow_basement",
+		#"triggers": [
+			#{"type":"signal", "name":"choice_follow"}    # 同样由 World.gd 根据选择发
+		#],
+		#"prereq": [
+			#{"flag":"choice_in_world_done"},
+			#{"flag_not":"choice_follow_basement_done"}
+		#],
+		#"start": {
+			#"type":"director_by_group",
+			#"group":"FollowChoiceDirector",              # follow_choice.gd / basement.gd 驱动
+			#"method":"start"
+		#},
+		#"on_complete": {
+			#"set_flags": ["choice_follow_basement_done"],
+			#"emit_signals": ["choice_follow_basement_done"]
+		#},
+		#"once": true
+	#}
 ])
 
 
@@ -117,7 +250,7 @@ func _on_campfires_all_lit() -> void:
 func on_scene_loaded(path: String) -> void:
 	print("【StoryManager】on_scene_loaded:", path)
 	for seg in segments.values():
-		for t in seg["triggers"]:
+		for t in seg.get("triggers",[]):
 			if t.get("type") == "scene_loaded" and t.get("scene") == path:
 				print("【StoryManager】 触发候选:", seg["id"])
 				_try_start(seg)
@@ -126,7 +259,7 @@ func on_scene_loaded(path: String) -> void:
 func on_signal(_name: String) -> void:
 	print("【StoryManager】on_signal ->", _name)
 	for seg in segments.values():
-		for t in seg["triggers"]:
+		for t in seg.get("triggers",[]):
 			if t.get("type") == "signal" and t.get("name") == _name:
 				_try_start(seg)
 

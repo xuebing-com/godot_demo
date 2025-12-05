@@ -173,60 +173,54 @@ func _start_inline_dialogue() -> void:
 
 # —— 伊莉丝经过路点：4 播对话；6 点篝火 —— 
 func _on_yilisi_reached(idx: int) -> void:
-	# 统一用导出的索引来判断，别再用 match 4/6 限死
+	print("【CourtyardCampfireDirector】route_reached idx =", idx)
+
 	if idx == dialogue_index:
 		if not _dialogue_started:
 			_dialogue_started = true
-			_start_inline_dialogue()   # 与另一段一致的启动方式
+			print("【CourtyardCampfireDirector】到对白点，启动 yilisi_campfire 对话")
+			_start_inline_dialogue()
+
 	elif idx == ignite_index:
+		print("【CourtyardCampfireDirector】到点火路点，准备点燃伊莉丝篝火 + 解锁玩家")
+
 		# —— 点燃伊莉丝专用篝火 ——
 		if _bonfire and _bonfire.has_method("ignite"):
 			_bonfire.ignite()
 
-		# —— 放开玩家（这就是你问的“那段代码”的位置）——
+		# —— 放开玩家 ——
 		var p = _get_player()
 		if p and p.has_method("set_movement_enabled"):
 			p.set_movement_enabled(true)
 
-		# —— 关闭“朝向锁”，停止每帧转头 ——
+		# —— 关闭“朝向锁” ——
 		_face_lock_active = false
 
-		# 允许未点燃的玩家篝火恢复交互（如果你有锁过 Area2D）
+		# 允许未点燃的玩家篝火恢复交互
 		_restore_player_campfires_interact()
 		
-		# 在你 ignite_index 分支末尾回写 SM 之前：
+		# ====== 在这里标记本段完成 ======
 		if _campfire_segment_completed:
+			print("【CourtyardCampfireDirector】本段已 complete，重复触发被忽略")
 			return
 		_campfire_segment_completed = true
 
-		var _sm = null
+		var sm = null
 		if Engine.has_singleton("StoryManager"):
-			_sm = StoryManager
+			sm = StoryManager
 		else:
-			_sm = get_node_or_null("/root/StoryManager")
+			sm = get_node_or_null("/root/StoryManager")
 
-		if _sm:
-			if _sm.has_method("complete"):
-				_sm.complete("courtyard_campfire_scene")
-			elif _sm.has_signal("segment_done"):
-				_sm.emit_signal("segment_done", "courtyard_campfire_scene")
-		
-		# —— 回写：篝火段完成（让 SM 的前置通过）——
-	var sm = null
-	if Engine.has_singleton("StoryManager"):
-		sm = StoryManager
-	else:
-		sm = get_node_or_null("/root/StoryManager")
-
-	if sm:
-		if sm.has_method("complete"):
-			sm.complete("courtyard_campfire_scene")   # 触发 on_complete：set_flags + emit_signals
-		elif sm.has_signal("segment_done"):
-			sm.emit_signal("segment_done", "courtyard_campfire_scene")  # 兼容旧实现
+		if sm:
+			if sm.has_method("complete"):
+				print("【CourtyardCampfireDirector】调用 StoryManager.complete('courtyard_campfire_scene')")
+				sm.complete("courtyard_campfire_scene")
+			elif sm.has_signal("segment_done"):
+				print("【CourtyardCampfireDirector】fallback：emit segment_done courtyard_campfire_scene")
+				sm.emit_signal("segment_done", "courtyard_campfire_scene")
 		else:
-			print("【CourtyardCampfireDirector】无法回写：SM 无 complete/segment_done")
-	else:
-		print("【CourtyardCampfireDirector】未找到 StoryManager 节点")
+			print("【CourtyardCampfireDirector】未找到 StoryManager，无法 complete")
+
 			
 func _on_inline_dialogue_ended() -> void:
 	# 若你未来需要再次触发这段对白，可把 _dialogue_started 复位

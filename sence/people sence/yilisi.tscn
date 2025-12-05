@@ -208,7 +208,7 @@ position = Vector2(0, -11)
 scale = Vector2(0.455834, 0.427548)
 shape = SubResource("CapsuleShape2D_tu6mt")
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." groups=["YilisiWorldDirector"]]
 position = Vector2(0, -14)
 collision_layer = 0
 script = ExtResource("2_y783y")

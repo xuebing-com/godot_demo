@@ -4,7 +4,7 @@ extends Area2D
 class_name InteractableLetter
 
 signal letter_opened        # 打开时发出
-signal letter_closed        # 首次收起时发出（乌鸦会监听）
+#signal letter_closed        # 首次收起时发出（乌鸦会监听）
 
 var is_popup_open = false
 var player_in_range = false

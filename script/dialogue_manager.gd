@@ -14,6 +14,9 @@ var dialog_camera: Camera2D = null  # 额外的对话相机
 var player_camera: Camera2D = null  # 玩家身上的相机
 var player_ref
 
+func start() -> void:
+	print("【dialogue_manager】start() 被 StoryManager 调用（yilisi_talk_people 段已启动）")
+
 func _ready():
 	# 正确连接 signal_event 信号
 	Dialogic.signal_event.connect(_on_dialogic_signal)
@@ -75,7 +78,12 @@ func start_multi_dialogue(dialogue_path: String, player: Node):
 func _on_multi_dialogue_end():
 	print("【dialogue_manager】🎬 多人对话结束")
 	await Cutscene.end("banquet_multi")  # 自动切回玩家相机 + 恢复移动
+	
 	TaskBus.emit_event(&"BANQUET_DONE")
+	
+	#剧情管理器完成
+	StoryManager.complete("yilisi_talk_people")
+				
 	current_dialog = null
 	current_player = null
 

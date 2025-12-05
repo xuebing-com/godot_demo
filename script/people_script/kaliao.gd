@@ -74,6 +74,9 @@ func try_start_order_wine() -> void:
 		print("【kaliao】内庭『命令取酒』路线已启动")
 	else:
 		print("【kaliao】【警告】order 路线未找到")
+		
+	# ✅ 最关键：告诉剧情管理器，这一段【kitchen_wine_meet】正式完成
+	StoryManager.complete("kaliao_order_wine")
 
 
 # ================== 路线工具：采集 / 启动 / 行走 ==================

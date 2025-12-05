@@ -11,7 +11,22 @@ var player_in_range = false
 var dialogue_started = false
 var player_ref
 
+#var _active: bool = false
+
+func start() -> void:
+	print("【YilisiWorldDirector】yilisi_talk_people start (正式进入这段演出)")
+	
+	# 如果此时玩家就在范围内，就直接进对话
+	# （正常情况就是玩家在伊莉丝旁边按 E 才触发的）
+	if player_in_range and not dialogue_started:
+		start_dialogic()
+	else:
+		# 极端情况：start 时玩家不在范围，必要的话你也可以选择
+		# 先开个 _active 标记 + 显示提示，等他再靠近时再触发
+		pass
+
 func _ready():
+	add_to_group("YilisiWorldDirector")
 	interaction_label.visible = false
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
@@ -19,17 +34,26 @@ func _ready():
 func _on_body_entered(body):
 	if body.name == "Player":
 		player_in_range = true
-		interaction_label.visible = true
+		#interaction_label.visible = true      #看下面
 		player_ref = body
 
+		# 只有在这段已经被 StoryManager 解锁时，才给提示
+		#if _active and not dialogue_started:
+		interaction_label.visible = true
+		
 func _on_body_exited(body):
 	if body.name == "Player":
 		player_in_range = false
 		interaction_label.visible = false
 
 func _process(_delta):
-	if player_in_range and not dialogue_started and Input.is_action_just_pressed("interact"):
-		start_dialogic()
+	# 玩家在范围内，按下 E
+	if player_in_range and Input.is_action_just_pressed("interact"):
+		# 不再自己判断前置、不自己开对话，
+		# 只去找 StoryManager 申请“能不能开始 yilisi_talk_people 这一段”
+		var sm = get_node("/root/StoryManager")
+		if sm:
+			sm.try_start("yilisi_talk_people")
 		
 func start_dialogic():
 	interaction_label.visible = false

@@ -3,40 +3,73 @@ extends Area2D
 #厨房中取酒的逻辑
 #取完酒之后，看见尸体的全流程演出
 
-var player_in_range := false
-var has_taken := false
-var player_ref
+var player_in_range: bool = false
+var has_taken: bool = false
+var player_ref: Node = null
 
-@onready var label = $Label
-@onready var sprite = $Sprite2D
+var is_active: bool = false  # ✅ 新增：这一段是否“已被 StoryManager 启动”
+
+@onready var label: Label = $Label
+@onready var sprite: Sprite2D = $Sprite2D
 @onready var player_camera: Camera2D = null
 @onready var dialog_camera: Camera2D = DialogCameraScene  # 全局已自动加载
 
 @export var corpse_marker: Marker2D
 
 func _ready():
+	add_to_group("KitchenWineDirector")   # 剧情管理器专用
+	
 	label.visible = false
 	# 为了安全，在 ready 时连接 timeline_ended
 	if not Dialogic.timeline_ended.is_connected(_on_timeline_ended):
 		Dialogic.timeline_ended.connect(_on_timeline_ended)
+		
+	# 默认不激活，等 StoryManager 调 start() 之后才允许玩家取酒
+	is_active = false
+	
+# =============================
+#  剧情管理器入口
+# =============================
+func start() -> void:
+	# 由 StoryManager 的 director_by_group 调用
+	# 段 ID：kitchen_wine_meet
+	print("【wine】kitchen_wine_meet start() 被 StoryManager 调用")
+	is_active = true
 
-func _process(_delta):
+	# 如果玩家已经在范围里，就把提示文字显示出来
+	if player_in_range and not has_taken:
+		label.visible = true
+
+func _process(_delta: float) -> void:
+	# ✅ 只有在本段被 StoryManager 激活之后，才允许交互
+	if not is_active:
+		return
+		
 	if player_in_range and not has_taken:
 		if Input.is_action_just_pressed("interact"): # 使用你设定的输入映射
 			_take_wine()
 
-func _on_body_entered(body):
-	if body.is_in_group("player"): # 使用组判断玩家
-		player_in_range = true
-		if not has_taken:
-			label.visible = true
+func _on_body_entered(body: Node) -> void:
+	if not body.is_in_group("player"):
+		return
+	
+	player_in_range = true
 	player_ref = body
+	
+	# 只有当本段已激活 & 还没取酒的时候，才显示提示
+	if is_active and not has_taken:
+		label.visible = true
 
-func _on_body_exited(body):
-	if body.is_in_group("player"):
-		player_in_range = false
-		label.visible = false
-	player_ref = body
+func _on_body_exited(body: Node) -> void:
+	if not body.is_in_group("player"):
+		return
+	
+	player_in_range = false
+	label.visible = false
+	
+	# ✅ 玩家离开就清掉引用，避免后面误操作
+	if player_ref == body:
+		player_ref = null
 	
 func _take_wine():
 	has_taken = true
@@ -103,6 +136,10 @@ func _start_return_camera_timer():
 	DialogCameraScene.smooth_focus_back_to_player()
 	
 func _on_timeline_ended():
+	# 这里是【发现尸体】对话结束的回调
+	# 由于这个脚本只存在于 kitchen 场景里，kitchen 关掉后节点会被清除，
+	# timeline_ended 信号也随之销毁，所以这里默认认为是“厨房这段”的结束。
+	
 	# 恢复玩家移动
 	if player_ref:
 		player_ref.set_movement_enabled(true)
@@ -117,6 +154,12 @@ func _on_timeline_ended():
 		print("【wine】📷 玩家相机已重新启用")
 		
 	TaskBus.emit_event(&"CORPSE_FOUND")
+	
+	# ✅ 最关键：告诉剧情管理器，这一段【kitchen_wine_meet】正式完成
+	StoryManager.complete("kitchen_wine_meet")
+	
+	# 这一段结束后，就可以关掉本段的激活状态，防止再次触发
+	is_active = false
 
 
 
