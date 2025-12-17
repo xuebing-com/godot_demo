@@ -7,7 +7,7 @@ var player_in_range: bool = false
 var has_taken: bool = false
 var player_ref: Node = null
 
-var is_active: bool = false  # ✅ 新增：这一段是否“已被 StoryManager 启动”
+#var is_active: bool = false  # ✅ 新增：这一段是否“已被 StoryManager 启动”
 
 @onready var label: Label = $Label
 @onready var sprite: Sprite2D = $Sprite2D
@@ -25,7 +25,7 @@ func _ready():
 		Dialogic.timeline_ended.connect(_on_timeline_ended)
 		
 	# 默认不激活，等 StoryManager 调 start() 之后才允许玩家取酒
-	is_active = false
+	#is_active = false
 	
 # =============================
 #  剧情管理器入口
@@ -34,20 +34,37 @@ func start() -> void:
 	# 由 StoryManager 的 director_by_group 调用
 	# 段 ID：kitchen_wine_meet
 	print("【wine】kitchen_wine_meet start() 被 StoryManager 调用")
-	is_active = true
-
-	# 如果玩家已经在范围里，就把提示文字显示出来
+	#is_active = true
+#
+	## 如果玩家已经在范围里，就把提示文字显示出来
+	#if player_in_range and not has_taken:
+		#label.visible = true
+		
+		# 如果此时玩家就在范围内，就直接进对话
+	# （正常情况就是玩家在伊莉丝旁边按 E 才触发的）
 	if player_in_range and not has_taken:
-		label.visible = true
+		_take_wine()
+	else:
+		# 极端情况：start 时玩家不在范围，必要的话你也可以选择
+		# 先开个 _active 标记 + 显示提示，等他再靠近时再触发
+		pass
 
 func _process(_delta: float) -> void:
-	# ✅ 只有在本段被 StoryManager 激活之后，才允许交互
-	if not is_active:
-		return
-		
-	if player_in_range and not has_taken:
-		if Input.is_action_just_pressed("interact"): # 使用你设定的输入映射
-			_take_wine()
+	## ✅ 只有在本段被 StoryManager 激活之后，才允许交互
+	#if not is_active:
+		#return
+		#
+	#if player_in_range and not has_taken:
+		#if Input.is_action_just_pressed("interact"): # 使用你设定的输入映射
+			#_take_wine()
+			
+	# 玩家在范围内，按下 E
+	if player_in_range and Input.is_action_just_pressed("interact"):
+		# 不再自己判断前置、不自己开对话，
+		# 只去找 StoryManager 申请“能不能开始 yilisi_talk_people 这一段”
+		var sm = get_node("/root/StoryManager")
+		if sm:
+			sm.try_start("kitchen_wine_meet")	
 
 func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("player"):
@@ -57,7 +74,7 @@ func _on_body_entered(body: Node) -> void:
 	player_ref = body
 	
 	# 只有当本段已激活 & 还没取酒的时候，才显示提示
-	if is_active and not has_taken:
+	if not has_taken:
 		label.visible = true
 
 func _on_body_exited(body: Node) -> void:
@@ -159,7 +176,7 @@ func _on_timeline_ended():
 	StoryManager.complete("kitchen_wine_meet")
 	
 	# 这一段结束后，就可以关掉本段的激活状态，防止再次触发
-	is_active = false
+	#is_active = false
 
 
 

@@ -105,7 +105,7 @@ func _ready():
 	{
 		"id": "kitchen_wine_meet",
 		"triggers": [
-			{"type":"scene_loaded", "scene":"res://sence/kitchen.tscn"}
+			#{"type":"scene_loaded", "scene":"res://sence/kitchen.tscn"}
 		],
 		"prereq": [
 			{"flag":"kaliao_order_wine_done"},           # 一定是卡里奥已经下过命令
@@ -146,93 +146,144 @@ func _ready():
 		"once": true
 	},
 #
-	## ⑨ 找到隐藏的信 + 首次收起信 → 卡里奥夺信
-	#{
-		#"id": "find_letter_kaliao_letter",
-		#"triggers": [
+	# ⑨ 找到隐藏的信 + 首次收起信 → 卡里奥夺信
+	{
+		"id": "find_letter_kaliao_letter",
+		"triggers": [
 			#{"type":"signal", "name":"yilisi_talk_people_done"}
-		#],
-		#"prereq": [
-			#{"flag":"yilisi_talk_people_done"},
-			#{"flag_not":"find_letter_kaliao_letter_done"}
-		#],
-		#"start": {
-			#"type":"director_by_group",
-			#"group":"LetterDirector",                    # 你可以在 World 里放一个导演节点来整合 InteractableLetter + Kaliao
-			#"method":"start"
-		#},
-		#"on_complete": {
-			#"set_flags": ["find_letter_kaliao_letter_done"],
-			#"emit_signals": ["find_letter_kaliao_letter_done"]
-		#},
-		#"once": true
-	#},
+		],
+		"prereq": [
+			{"flag":"yilisi_talk_people_done"},
+			{"flag_not":"find_letter_kaliao_letter_done"}
+		],
+		"start": {
+			"type":"director_by_group",
+			"group":"LetterDirector",                    # 你可以在 World 里放一个导演节点来整合 InteractableLetter + Kaliao
+			"method":"start"
+		},
+		"on_complete": {
+			"set_flags": ["find_letter_kaliao_letter_done"],
+			"emit_signals": ["find_letter_kaliao_letter_done"]
+		},
+		"once": true
+	},
 #
-	## ⑩ 选择操作（只负责拿到“回座位 / 跟随他”的结果）
-	#{
-		#"id": "choice_in_world",
-		#"triggers": [
-			#{"type":"signal", "name":"find_letter_kaliao_letter_done"}
-		#],
-		#"prereq": [
-			#{"flag":"find_letter_kaliao_letter_done"},
-			#{"flag_not":"choice_in_world_done"}
-		#],
-		#"start": {
-			#"type":"director_by_group",
-			#"group":"ChoiceDirector",                    # 可以直接用 World.gd 所在节点挂这个 group
-			#"method":"start_listen_choice"               # 内部就是去接 Dialogic 的 signal_event
-		#},
-		#"on_complete": {
-			#"set_flags": ["choice_in_world_done"]
-			## 注意：具体走哪条路线，我们用 on_signal 自己 emit "choice_return" / "choice_follow"
-		#},
-		#"once": true
-	#},
-#
-	## ⑪ 回座位路线（世界线 A）
-	#{
-		#"id": "choice_return_seat",
-		#"triggers": [
-			#{"type":"signal", "name":"choice_return"}    # 你在 World.gd 里根据选择 emit 这个信号
-		#],
-		#"prereq": [
-			#{"flag":"choice_in_world_done"},
-			#{"flag_not":"choice_return_seat_done"}
-		#],
-		#"start": {
-			#"type":"director_by_group",
-			#"group":"ReturnShowDirector",                # return_show.gd 对应的导演组
-			#"method":"start"
-		#},
-		#"on_complete": {
-			#"set_flags": ["choice_return_seat_done"],
-			#"emit_signals": ["choice_return_seat_done"]
-		#},
-		#"once": true
-	#},
+	# ⑩ 选择操作（弹出选择 UI + 监听选择入口）
+	{
+		"id": "choice_in_world",
+		"triggers": [
+			# 由上一段“信件+夺信”演出的 on_complete emit 的信号
+			{"type":"signal", "name":"find_letter_kaliao_letter_done"}
+		],
+		"prereq": [
+			{"flag":"find_letter_kaliao_letter_done"},
+			{"flag_not":"choice_in_world_done"}
+		],
+		"start": {
+			"type":"director_by_group",
+			"group":"ChoiceDirector",              # world.gd 所在节点
+			"method":"start_choice_stage"          # 我们马上在 world.gd 里加
+		},
+		"on_complete": {
+			"set_flags": ["choice_in_world_done"]
+			# 暂时不分世界线，等以后拆 ⑪ / ⑫ 再加 emit_signals
+		},
+		"once": true
+	},
+	
+	# ⑪ 回座位路线（世界线 A）
+	# ⑪A 回座位前半（return1 + 导航 + 到信标）
+	{
+		"id": "choice_return_seat_prelude",
+		"triggers": [
+			{"type":"signal", "name":"choice_return"}    # 你在 World.gd 里根据选择 emit 这个信号
+		],
+		"prereq": [
+			{"flag":"choice_in_world_done"},
+			{"flag_not":"choice_return_seat_prelude_done"}
+		],
+		"start": {
+			"type":"director_by_group",
+			"group":"ReturnPreludeDirector",                # return_show.gd 对应的导演组
+			"method":"start"
+		},
+		"on_complete": {
+			"set_flags": ["choice_return_seat_prelude_done"],
+			"emit_signals": ["return_prelude_done"]
+		},
+		"once": true
+	},
+	
+	# ⑪B 回座位后半（return2 镜头+对话+分支）
+	{
+		"id": "choice_return_seat_show",
+		"triggers": [
+			{"type":"signal","name":"return_prelude_done"}
+		],
+		"prereq": [
+			{"flag":"choice_return_seat_prelude_done"},
+			{"flag_not":"choice_return_seat_done"}
+		],
+		"start": {
+			"type":"director_by_group",
+			"group":"ReturnShowDirector",
+			"method":"start"  # 我会在 return_show.gd 里加一个 start() -> start_show()
+		},
+		"on_complete": {
+			"set_flags":["choice_return_seat_done"],
+			"emit_signals":["choice_return_seat_done"]
+		},
+		"once": true
+	},
 #
 	## ⑫ 跟随去地下室路线（世界线 B）
-	#{
-		#"id": "choice_follow_basement",
-		#"triggers": [
-			#{"type":"signal", "name":"choice_follow"}    # 同样由 World.gd 根据选择发
-		#],
-		#"prereq": [
-			#{"flag":"choice_in_world_done"},
-			#{"flag_not":"choice_follow_basement_done"}
-		#],
-		#"start": {
-			#"type":"director_by_group",
-			#"group":"FollowChoiceDirector",              # follow_choice.gd / basement.gd 驱动
-			#"method":"start"
-		#},
-		#"on_complete": {
-			#"set_flags": ["choice_follow_basement_done"],
-			#"emit_signals": ["choice_follow_basement_done"]
-		#},
-		#"once": true
-	#}
+
+	# ⑫A 地下室入场镜头（spawn 神秘人 + 镜头演出 + arm 触发区）
+	{
+	  "id": "choice_follow_basement_intro",
+	  "triggers": [
+		{"type":"scene_loaded", "scene":"res://sence/basement.tscn"}
+	  ],
+	  "prereq": [
+		{"flag":"choice_in_world_done"},
+		{"flag":"choice_follow_selected"},
+		{"flag_not":"choice_follow_basement_intro_done"}
+	  ],
+	  "start": {
+		"type":"director_by_group",
+		"group":"BasementIntroDirector",
+		"method":"start"
+	  },
+	  "on_complete": {
+		"set_flags": ["choice_follow_basement_intro_done"],
+		"emit_signals": ["follow_basement_intro_done"]
+	  },
+	  "once": true
+	},
+
+
+	# ⑫B 进入选择区（只负责 arm），真正触发在 Area2D body_entered
+	{
+	  "id": "choice_follow_basement_choice",
+	  "triggers": [
+		{"type":"signal", "name":"follow_basement_intro_done"}
+	  ],
+	  "prereq": [
+		{"flag":"choice_follow_basement_intro_done"},
+		{"flag_not":"choice_follow_basement_choice_done"}
+	  ],
+	  "start": {
+		"type":"director_by_group",
+		"group":"FollowChoiceDirector",
+		"method":"start"
+	  },
+	  "on_complete": {
+		"set_flags": ["choice_follow_basement_choice_done"],
+		"emit_signals": ["choice_follow_basement_done"]
+	  },
+	  "once": true
+	}
+
 ])
 
 
@@ -399,4 +450,9 @@ func complete(id: String) -> void:
 		call_deferred("on_signal", s)
 
 	emit_signal("segment_completed", id)
+	
+#把信号落成一个flag，（例子：玩家选择跟随他的信号，在注册里落成flag）
+func set_flag(flag_name: String, value: bool = true) -> void:
+	flags[flag_name] = value
+	print("【StoryManager】set_flag:", flag_name, "=", value)
 

@@ -16,16 +16,45 @@ var player_ref = null
 
 var letter_read = false  # 防止重复触发
 
+# ====== 新增：和剧情段落有关的状态 ======
+var _segment_started := false   # StoryManager 是否已经 start 了这一段
+var _active := false            # 是否允许显示交互提示（段未解锁时不提示）
+
+func start() -> void:
+	print("【interactable_letter】find_letter_kaliao_letter start (正式进入这段演出)")
+
+	_segment_started = true
+	_active = true
+
+	# 如果玩家已经站在旁边了，就直接打开信
+	if player_in_range and not is_popup_open:
+		_show_letter()
+	
+
 func _ready():
+	add_to_group("LetterDirector")
+	
 	popup_ui.visible = false
 	interaction_label.visible = false
 	hide_hint_label.visible = false  # ← 初始化隐藏
 
 func _process(_delta):
+	# 不在范围内就不用管
+	if not player_in_range:
+		return
+
 	if Input.is_action_just_pressed("interact"):
-		if player_in_range and not is_popup_open:
+		# ① 还没进入这段剧情 → 向 StoryManager 申请启动
+		if not _segment_started:
+			var sm =get_node("/root/StoryManager")
+			if sm:
+				sm.try_start("find_letter_kaliao_letter")
+			return
+
+		# ② 段已经启动 → 正常开关信
+		if not is_popup_open:
 			_show_letter()
-		elif is_popup_open:
+		else:
 			_hide_letter()
 
 func _show_letter():

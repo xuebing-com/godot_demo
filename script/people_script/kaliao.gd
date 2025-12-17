@@ -31,6 +31,9 @@ var _waiting_first_line_end := false          # 只用于“夺信”分段对�
 signal route_finished  # 行走完成；三人导演会监听
 signal route_reached(index: int)
 
+var _letter_segment_completed := false   # 隐藏信 + 夺信 段是否已 complete
+
+
 func _ready():
 	# 让 NPC 即便树暂停也能跑（Dialogic 若暂停树，你的演出仍然前进）
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -75,8 +78,8 @@ func try_start_order_wine() -> void:
 	else:
 		print("【kaliao】【警告】order 路线未找到")
 		
-	# ✅ 最关键：告诉剧情管理器，这一段【kitchen_wine_meet】正式完成
-	StoryManager.complete("kaliao_order_wine")
+	## ✅ 最关键：告诉剧情管理器，这一段【kitchen_wine_meet】正式完成
+	#StoryManager.complete("kaliao_order_wine")
 
 
 # ================== 路线工具：采集 / 启动 / 行走 ==================
@@ -335,9 +338,10 @@ func _on_dialog_finished():
 	if ended_tl == "kario_order":
 		Global.kaliao_state["has_ordered_wine"] = true
 		Global.kaliao_state["has_talked"] = true
+		
 		# 【新增】告诉剧情管理器：该段完成
-		if Engine.has_singleton("StoryManager"):
-			StoryManager.complete("kaliao_order_wine")
+		#if Engine.has_singleton("StoryManager"):
+		StoryManager.complete("kaliao_order_wine")
 
 	set_state(NPCState.KaliaoState.IDLE)
 	TaskBus.emit_event(&"LETTER_FOUND")  # 你已有的任务事件，保留
@@ -346,10 +350,19 @@ func _on_dialog_finished():
 # 发出卡里奥离开大厅的信号，别的脚本可以监听
 func _leave_and_emit() -> void:
 	print("【kaliao】➡ 离开大厅（到达地下室门口，消失）")
-	if is_instance_valid(Global):
-		Global.emit_signal("kaliao_left_hall")
-	else:
-		print("【kaliao】离场信号连接不上")
+	
+	# 1) 先设置“已离场状态”（关键补偿点）
+	Global.kaliao_has_left_hall = true
+	
+	# 2) 发离场信号（事件）
+	Global.emit_signal("kaliao_left_hall")
+	
+	# ✅ 这里标记“隐藏信 + 夺信”这段剧情完成
+	if not _letter_segment_completed:
+		_letter_segment_completed = true
+			
+		StoryManager.complete("find_letter_kaliao_letter")
+
 	queue_free()
 
 # 统一入口：切状态 + 可选设置时间线

@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3 uid="uid://b47xqlbewduns"]
+[gd_scene load_steps=31 format=3 uid="uid://b47xqlbewduns"]
 
 [ext_resource type="Script" path="res://script/World.gd" id="1_0nb5x"]
 [ext_resource type="Texture2D" uid="uid://c3onm1sbi8033" path="res://resource/hall gate.png" id="1_0pr04"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" uid="uid://bhgfbr3pqysdb" path="res://sence/UIRoot.tscn" id="16_5asje"]
 [ext_resource type="Script" path="res://script/return_show.gd" id="20_hrh44"]
 [ext_resource type="PackedScene" uid="uid://clgdqs64lshjv" path="res://sence/people sence/mother.tscn" id="21_rhwt4"]
+[ext_resource type="Script" path="res://script/Director/return_show1.gd" id="22_7rteu"]
 [ext_resource type="PackedScene" uid="uid://c64r0jecvvixt" path="res://sence/people sence/mester.tscn" id="22_s1xrc"]
 [ext_resource type="PackedScene" uid="uid://c7gv76xifg7uk" path="res://sence/Items/seal.tscn" id="23_qgd1n"]
 
@@ -255,11 +256,6 @@ b = Vector2(2.47955e-05, 9.97205)
 z_index = -2
 y_sort_enabled = true
 script = ExtResource("1_0nb5x")
-target_marker_path = NodePath("return_show/return_marker")
-nav_arrow_scene = ExtResource("2_7wenb")
-target_beacon_scene = ExtResource("3_6vb06")
-ui_root_path = NodePath("UIRoot")
-return_show_path = NodePath("return_show")
 
 [node name="TileMap" type="TileMap" parent="."]
 y_sort_enabled = true
@@ -452,6 +448,7 @@ mother_scene = ExtResource("21_rhwt4")
 master_scene = ExtResource("22_s1xrc")
 seal_scene = ExtResource("23_qgd1n")
 item_root_path = NodePath("../Itemroot")
+seal_marker_path = NodePath("../Itemroot/seal")
 
 [node name="mather_marker" type="Marker2D" parent="return_show"]
 position = Vector2(435, -319)
@@ -467,6 +464,14 @@ position = Vector2(347, -294)
 
 [node name="seal_marker" type="Marker2D" parent="return_show"]
 position = Vector2(450, -309)
+
+[node name="return_show1" type="Node2D" parent="."]
+script = ExtResource("22_7rteu")
+target_marker_path = NodePath("../return_show/return_marker")
+nav_arrow_scene = ExtResource("2_7wenb")
+target_beacon_scene = ExtResource("3_6vb06")
+ui_root_path = NodePath("../UIRoot")
+return_show2_path = NodePath("../return_show")
 
 [node name="Itemroot" type="Node2D" parent="."]
 

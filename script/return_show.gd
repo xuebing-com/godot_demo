@@ -8,6 +8,9 @@ extends Node2D
 @export var mother_marker_path: NodePath
 @export var master_marker_path: NodePath
 
+@export var story_manager_path: NodePath
+@export var segment_id: StringName = &"choice_return_seat_show"
+
 @export var mother_scene: PackedScene
 @export var master_scene: PackedScene
 @export var seal_scene: PackedScene                     # “纹章”掉落物（静观其变时生成）
@@ -38,6 +41,8 @@ var _last_choice: String = ""   # 记录最近一次选择："eavesdrop" / "obse
 const VAR_RETURN_CHOICE: StringName = &"return_choice"
 
 func _ready() -> void:
+	add_to_group("ReturnShowDirector")
+	
 	#寻找全局相机，两种方法
 	# 1) 先按组找
 	var cams := get_tree().get_nodes_in_group("global_cam")
@@ -51,6 +56,10 @@ func _ready() -> void:
 			_global_cam = auto
 			
 	_connect_dialogic_signals()
+	
+# ✅ 给SM用的统一入口（SM里 method 写 start）
+func start() -> void:
+	start_show()
 
 # --- 对外开放：由触发器或别的系统来调用 ---
 func start_show() -> void:
@@ -255,6 +264,33 @@ func _on_dialogic_timeline_ended():
 		TaskBus.emit_event(&"BACK_TO_HALL")  # ✅ 偷听线对白完 → 收束回大厅
 	_ran = false              # 收束后允许下次触发
 	_last_choice = ""         # 清空标记
+	
+	_segment_done(segment_id)
+	
+func _get_story_manager() -> Node:
+	if story_manager_path != NodePath():
+		return get_node_or_null(story_manager_path)
+	return get_node_or_null("/root/StoryManager")
+
+func _segment_done(seg_id: StringName) -> void:
+	var sm := _get_story_manager()
+	if sm == null:
+		push_warning("【return_show】找不到 StoryManager，无法 segment_done：" + str(seg_id))
+		return
+
+	if sm.has_signal("segment_done"):
+		sm.emit_signal("segment_done", String(seg_id))
+		print("【return_show】emit segment_done →", seg_id)
+		return
+	if sm.has_method("complete_segment"):
+		sm.call("complete_segment", String(seg_id))
+		print("【return_show】complete_segment →", seg_id)
+		return
+	if sm.has_method("notify_segment_done"):
+		sm.call("notify_segment_done", String(seg_id))
+		print("【return_show】notify_segment_done →", seg_id)
+		return
+	push_warning("【return_show】StoryManager 缺少 completion 接口，请对齐。seg=" + String(seg_id))
 
 # ========== 工具函数 ==========
 func _drop_crest():

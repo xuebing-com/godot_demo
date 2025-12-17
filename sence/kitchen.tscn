@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://dycrtgj4bdo4v"]
+[gd_scene load_steps=14 format=3 uid="uid://dycrtgj4bdo4v"]
 
 [ext_resource type="Texture2D" uid="uid://c4012g5gga20t" path="res://resource/hall true formal.png" id="1_nhq52"]
 [ext_resource type="Texture2D" uid="uid://dyf04ypwfc3bj" path="res://resource/countryard formal.png" id="2_lxwax"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://bf2cycaqbs0pw" path="res://sence/corpse_scene.tscn" id="7_0sixg"]
 [ext_resource type="Script" path="res://script/Dialogic/士兵1_DialogAnchor.gd" id="7_h6jre"]
 [ext_resource type="Script" path="res://script/Dialogic/士兵2_DialogAnchor.gd" id="8_kp2j6"]
+[ext_resource type="Texture2D" uid="uid://bgxecbydd0gap" path="res://resource/油桶.png" id="9_ghkh4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e01nf"]
 texture = ExtResource("1_nhq52")
@@ -809,5 +810,9 @@ dch_path = "res://dialogic/character/士兵1.dch"
 position = Vector2(343, 40)
 script = ExtResource("8_kp2j6")
 dch_path = "res://dialogic/character/士兵2.dch"
+
+[node name="油桶" type="Sprite2D" parent="."]
+position = Vector2(35, -2)
+texture = ExtResource("9_ghkh4")
 
 [editable path="CorpseScene"]

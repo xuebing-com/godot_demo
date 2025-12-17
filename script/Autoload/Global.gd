@@ -12,6 +12,8 @@ var mysteryman :Node =null
 var kaliao_choice: String = ""  # follow / return
 signal kaliao_left_hall
 
+var kaliao_has_left_hall: bool = false#卡里奥离场，辅助，用于后面的信号监听卡里奥离场信号
+
 var brooch_spawned: bool = false   # 是否已经生成过胸针（防止重复生成）
 var has_brooch: bool = false       # 玩家是否已经拾到胸针
 
@@ -38,6 +40,11 @@ var kaliao_state = {
 	"should_kaliao_move_to_player": false, # 是否应该自动靠近玩家
 	"kaliao_has_reached_player": false ,# 是否已经到达玩家身边
 }
+
+#新增一个“重置函数”（以后进大厅、重玩流程会用到）
+#用于卡里奥离开大厅
+func reset_hall_choice_state() -> void:
+	kaliao_has_left_hall = false
 
 #字面意思，就是演出时演员们的ysort前后遮挡关系
 # 找到当前场景里的 ActorsLayer（优先按组找，兜底按名字找）

@@ -17,12 +17,22 @@ var _sent_observe := false
 var _last_choice: String = ""   # "eavesdrop" | "observe" | ""
 var _back_sent := false
 
+@export var story_manager_path: NodePath
+@export var segment_id: StringName = &"choice_follow_basement_choice"
+
 signal choice_selected(option: Dictionary)
 
 func _ready() -> void:
+	add_to_group("FollowChoiceDirector")
+	
 	monitoring = false   # 默认先不监控，等 Basement 调用 arm()
 	set_deferred("monitoring", false)  # 更保险
 	body_entered.connect(_on_body_entered)
+	
+func start() -> void:
+	# 由 SM 调用：开启触发区
+	arm()
+	_sm_complete(String(segment_id)) # 让 SM 认为⑫B已启动完成（触发区已可用）
 
 func arm() -> void:
 	_armed = true
@@ -37,6 +47,8 @@ func disarm() -> void:
 	print("【follow_choice】 disarmed")
 
 func _on_body_entered(body: Node) -> void:
+	TaskBus.emit_event(&"CHOICE", {})
+	
 	if not _armed or _triggered:
 		return
 	if not body.is_in_group("player"):
@@ -126,6 +138,19 @@ func _on_dialogic_timeline_ended(player_ref: Node) -> void:
 		elif v == "eavesdrop" and not _sent_eavesdrop:
 			_sent_eavesdrop = true
 			TaskBus.emit_event(&"EAVESDROP", {"choice":"eavesdrop"})
+			
+func _get_story_manager() -> Node:
+	if story_manager_path != NodePath():
+		return get_node_or_null(story_manager_path)
+	return get_node_or_null("/root/StoryManager")
+
+func _sm_complete(seg: String) -> void:
+	var sm := _get_story_manager()
+	if sm and sm.has_method("complete"):
+		sm.call("complete", seg)
+		print("【follow_choice】StoryManager.complete →", seg)
+	else:
+		push_warning("【follow_choice】找不到 StoryManager 或没有 complete()")
 	
 
 # 接收dialogic中的信号，字典型
